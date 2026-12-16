@@ -1,0 +1,1217 @@
+{
+ "source": "Al-Ayuni Business Process Index — reference",
+ "domains": [
+  {
+   "code": "CON",
+   "name": "Construction"
+  },
+  {
+   "code": "CSP",
+   "name": "Construction Support"
+  },
+  {
+   "code": "PMG",
+   "name": "Project Management"
+  },
+  {
+   "code": "PMS",
+   "name": "Project Management Support"
+  },
+  {
+   "code": "COS",
+   "name": "Corporate Support"
+  },
+  {
+   "code": "CMG",
+   "name": "Corporate Management & Governance"
+  }
+ ],
+ "entities": [
+  {
+   "code": "HLD",
+   "name": "Holding"
+  },
+  {
+   "code": "ISB",
+   "name": "Infrastructure BU"
+  },
+  {
+   "code": "EQP",
+   "name": "Equipment BU"
+  },
+  {
+   "code": "PRD",
+   "name": "Production BU"
+  }
+ ],
+ "job_families": [
+  {
+   "code": "PCT",
+   "name": "Project Control"
+  },
+  {
+   "code": "PDC",
+   "name": "Production Control"
+  },
+  {
+   "code": "EQC",
+   "name": "Equipment Control"
+  },
+  {
+   "code": "CNM",
+   "name": "Construction Management"
+  },
+  {
+   "code": "PRS",
+   "name": "Production Services"
+  },
+  {
+   "code": "EQS",
+   "name": "Equipment Services"
+  },
+  {
+   "code": "CEX",
+   "name": "Construction Excellence"
+  },
+  {
+   "code": "PDL",
+   "name": "Project Delivery Management"
+  },
+  {
+   "code": "CCM",
+   "name": "Contracts and Commercial"
+  },
+  {
+   "code": "TEN",
+   "name": "Technical and Engineering"
+  },
+  {
+   "code": "QMS",
+   "name": "Quality Management"
+  },
+  {
+   "code": "HSE",
+   "name": "HSE Management"
+  },
+  {
+   "code": "FIN",
+   "name": "Finance"
+  },
+  {
+   "code": "HCM",
+   "name": "Human Capital Management"
+  },
+  {
+   "code": "SCM",
+   "name": "Supply Chain Management"
+  },
+  {
+   "code": "ICT",
+   "name": "ICT and Digitalization"
+  },
+  {
+   "code": "SUP",
+   "name": "Support Services"
+  },
+  {
+   "code": "BDV",
+   "name": "Business Development"
+  },
+  {
+   "code": "LOC",
+   "name": "Local Content Management"
+  },
+  {
+   "code": "CCO",
+   "name": "Corporate Communication"
+  }
+ ],
+ "sub_job_families": [
+  {
+   "code": "PCT-01",
+   "name": "Cost Control",
+   "job_family": "PCT"
+  },
+  {
+   "code": "PCT-02",
+   "name": "Planning and Scheduling",
+   "job_family": "PCT"
+  },
+  {
+   "code": "PDC-01",
+   "name": "Production Performance",
+   "job_family": "PDC"
+  },
+  {
+   "code": "EQC-01",
+   "name": "Equipment Performance",
+   "job_family": "EQC"
+  },
+  {
+   "code": "CNM-01",
+   "name": "Concrete Works",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-02",
+   "name": "Steel Fabrication",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-03",
+   "name": "Earthwork",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-04",
+   "name": "Pavement Works",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-05",
+   "name": "Traffic Management",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-06",
+   "name": "MEP Works",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-07",
+   "name": "Landscaping",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-08",
+   "name": "Surveying",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-09",
+   "name": "Specialized Works",
+   "job_family": "CNM"
+  },
+  {
+   "code": "CNM-10",
+   "name": "Construction Tools and Support Materials",
+   "job_family": "CNM"
+  },
+  {
+   "code": "PRS-01",
+   "name": "Plant Operations",
+   "job_family": "PRS"
+  },
+  {
+   "code": "PRS-02",
+   "name": "Drilling",
+   "job_family": "PRS"
+  },
+  {
+   "code": "PRS-03",
+   "name": "Blasting",
+   "job_family": "PRS"
+  },
+  {
+   "code": "PRS-04",
+   "name": "Plant Repair and Maintenance",
+   "job_family": "PRS"
+  },
+  {
+   "code": "EQS-01",
+   "name": "Equipment Operations",
+   "job_family": "EQS"
+  },
+  {
+   "code": "EQS-02",
+   "name": "Equipment Repair and Maintenance",
+   "job_family": "EQS"
+  },
+  {
+   "code": "CEX-01",
+   "name": "Execution Excellence",
+   "job_family": "CEX"
+  },
+  {
+   "code": "CEX-02",
+   "name": "Production Excellence",
+   "job_family": "CEX"
+  },
+  {
+   "code": "CEX-03",
+   "name": "Equipment Excellence",
+   "job_family": "CEX"
+  },
+  {
+   "code": "PCT-03",
+   "name": "Project Risk Management",
+   "job_family": "PCT"
+  },
+  {
+   "code": "PCT-04",
+   "name": "Document Control",
+   "job_family": "PCT"
+  },
+  {
+   "code": "PCT-05",
+   "name": "Material Control",
+   "job_family": "PCT"
+  },
+  {
+   "code": "PDL-01",
+   "name": "Project Delivery",
+   "job_family": "PDL"
+  },
+  {
+   "code": "PCT-06",
+   "name": "Projects Performance",
+   "job_family": "PCT"
+  },
+  {
+   "code": "CCM-01",
+   "name": "Contracts Management",
+   "job_family": "CCM"
+  },
+  {
+   "code": "CCM-02",
+   "name": "Commercial Management",
+   "job_family": "CCM"
+  },
+  {
+   "code": "TEN-01",
+   "name": "Design and Engineering",
+   "job_family": "TEN"
+  },
+  {
+   "code": "TEN-02",
+   "name": "Bidding and Estimation",
+   "job_family": "TEN"
+  },
+  {
+   "code": "TEN-03",
+   "name": "Building Information Modelling",
+   "job_family": "TEN"
+  },
+  {
+   "code": "QMS-01",
+   "name": "Quality Assurance",
+   "job_family": "QMS"
+  },
+  {
+   "code": "QMS-02",
+   "name": "Quality Control",
+   "job_family": "QMS"
+  },
+  {
+   "code": "HSE-01",
+   "name": "HSE Assurance",
+   "job_family": "HSE"
+  },
+  {
+   "code": "HSE-02",
+   "name": "Health and Safety Management",
+   "job_family": "HSE"
+  },
+  {
+   "code": "HSE-03",
+   "name": "Environmental Management",
+   "job_family": "HSE"
+  },
+  {
+   "code": "FIN-01",
+   "name": "Accounting",
+   "job_family": "FIN"
+  },
+  {
+   "code": "FIN-02",
+   "name": "Treasury Management",
+   "job_family": "FIN"
+  },
+  {
+   "code": "FIN-03",
+   "name": "Budgeting and Financial Reporting",
+   "job_family": "FIN"
+  },
+  {
+   "code": "FIN-04",
+   "name": "Financial Audit",
+   "job_family": "FIN"
+  },
+  {
+   "code": "FIN-05",
+   "name": "Financial Analysis and Advisory",
+   "job_family": "FIN"
+  },
+  {
+   "code": "FIN-06",
+   "name": "Tax & Statutory Compliance",
+   "job_family": "FIN"
+  },
+  {
+   "code": "HCM-01",
+   "name": "HR Operations and Employee Services",
+   "job_family": "HCM"
+  },
+  {
+   "code": "HCM-02",
+   "name": "Talent Acquisition",
+   "job_family": "HCM"
+  },
+  {
+   "code": "HCM-03",
+   "name": "Learning and Performance Management",
+   "job_family": "HCM"
+  },
+  {
+   "code": "HCM-04",
+   "name": "Rewards Management",
+   "job_family": "HCM"
+  },
+  {
+   "code": "HCM-05",
+   "name": "OD and Manpower Planning",
+   "job_family": "HCM"
+  },
+  {
+   "code": "SCM-01",
+   "name": "Procurement and Sourcing",
+   "job_family": "SCM"
+  },
+  {
+   "code": "SCM-02",
+   "name": "SCM Performance and Governance",
+   "job_family": "SCM"
+  },
+  {
+   "code": "SCM-03",
+   "name": "Warehouse and Inventory Management",
+   "job_family": "SCM"
+  },
+  {
+   "code": "SCM-04",
+   "name": "Logistics Operations",
+   "job_family": "SCM"
+  },
+  {
+   "code": "ICT-01",
+   "name": "IT Governance and Project Management",
+   "job_family": "ICT"
+  },
+  {
+   "code": "ICT-02",
+   "name": "IT Operations and Infrastructure",
+   "job_family": "ICT"
+  },
+  {
+   "code": "ICT-03",
+   "name": "Enterprise Business Applications",
+   "job_family": "ICT"
+  },
+  {
+   "code": "ICT-04",
+   "name": "Digitalization and Innovation",
+   "job_family": "ICT"
+  },
+  {
+   "code": "ICT-05",
+   "name": "Cybersecurity and IT Compliance",
+   "job_family": "ICT"
+  },
+  {
+   "code": "SUP-01",
+   "name": "Facilities and Accomodation",
+   "job_family": "SUP"
+  },
+  {
+   "code": "SUP-02",
+   "name": "Insurance Management",
+   "job_family": "SUP"
+  },
+  {
+   "code": "SUP-03",
+   "name": "Security Operations",
+   "job_family": "SUP"
+  },
+  {
+   "code": "SUP-04",
+   "name": "Transportation and Fleet Services",
+   "job_family": "SUP"
+  },
+  {
+   "code": "SUP-05",
+   "name": "Compliance Enforcement",
+   "job_family": "SUP"
+  },
+  {
+   "code": "BDV-01",
+   "name": "Business Development and Growth",
+   "job_family": "BDV"
+  },
+  {
+   "code": "BDV-02",
+   "name": "Strategic Accounts and Partnerships",
+   "job_family": "BDV"
+  },
+  {
+   "code": "BDV-03",
+   "name": "Investment, M&A and Growth Ventures",
+   "job_family": "BDV"
+  },
+  {
+   "code": "LOC-01",
+   "name": "Local Content Reporting and Compliance",
+   "job_family": "LOC"
+  },
+  {
+   "code": "CCO-01",
+   "name": "Creative Content",
+   "job_family": "CCO"
+  },
+  {
+   "code": "CCO-02",
+   "name": "Communication and Events Management",
+   "job_family": "CCO"
+  },
+  {
+   "code": "CCO-03",
+   "name": "Marketing and Public Relations",
+   "job_family": "CCO"
+  }
+ ],
+ "functions": [
+  {
+   "number": 1,
+   "code": "CCL",
+   "name": "Construction Control",
+   "sub_functions": [
+    {
+     "code": "CBC",
+     "name": "Construction Budget and Cost Control",
+     "job_family": "Project Control",
+     "sub_job_family": "Cost Control"
+    },
+    {
+     "code": "CPM",
+     "name": "Construction Planning and Monitoring",
+     "job_family": "Project Control",
+     "sub_job_family": "Planning and Scheduling"
+    },
+    {
+     "code": "PRC",
+     "name": "Production Control and Monitoring",
+     "job_family": "Production Control",
+     "sub_job_family": "Production Performance"
+    },
+    {
+     "code": "ECM",
+     "name": "Equipment Control and Monitoring",
+     "job_family": "Equipment Control",
+     "sub_job_family": "Equipment Performance"
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "code": "EXE",
+   "name": "Execution",
+   "sub_functions": [
+    {
+     "code": "PCW",
+     "name": "Pre-Cast Concrete Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Concrete Works"
+    },
+    {
+     "code": "ICW",
+     "name": "Insitu Concrete Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Concrete Works"
+    },
+    {
+     "code": "RSF",
+     "name": "Reinforced Steel Fabrication",
+     "job_family": "Construction Management",
+     "sub_job_family": "Steel Fabrication"
+    },
+    {
+     "code": "EAW",
+     "name": "Earthwork",
+     "job_family": "Construction Management",
+     "sub_job_family": "Earthwork"
+    },
+    {
+     "code": "PAW",
+     "name": "Pavement Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Pavement Works"
+    },
+    {
+     "code": "TCW",
+     "name": "Traffic Control Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Traffic Management"
+    },
+    {
+     "code": "MEP",
+     "name": "MEP Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "MEP Works"
+    },
+    {
+     "code": "LDW",
+     "name": "Landscaping Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Landscaping"
+    },
+    {
+     "code": "SRW",
+     "name": "Survey Works",
+     "job_family": "Construction Management",
+     "sub_job_family": "Surveying"
+    },
+    {
+     "code": "SSS",
+     "name": "Specialized Subcontractor Supervision",
+     "job_family": "Construction Management",
+     "sub_job_family": "Specialized Works"
+    },
+    {
+     "code": "CTS",
+     "name": "Construction Tools and Support Materials",
+     "job_family": "Construction Management",
+     "sub_job_family": "Construction Tools and Support Materials"
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "code": "PRS",
+   "name": "Production Services",
+   "sub_functions": [
+    {
+     "code": "AAS",
+     "name": "Aggregate and ABC Supply",
+     "job_family": "Production Services",
+     "sub_job_family": "Plant Operations"
+    },
+    {
+     "code": "ASP",
+     "name": "Asphalt Supply",
+     "job_family": "Production Services",
+     "sub_job_family": "Plant Operations"
+    },
+    {
+     "code": "CNS",
+     "name": "Concrete Supply",
+     "job_family": "Production Services",
+     "sub_job_family": "Plant Operations"
+    },
+    {
+     "code": "RDR",
+     "name": "Rock Drilling",
+     "job_family": "Production Services",
+     "sub_job_family": "Drilling"
+    },
+    {
+     "code": "RBL",
+     "name": "Rock Blasting",
+     "job_family": "Production Services",
+     "sub_job_family": "Blasting"
+    },
+    {
+     "code": "PLR",
+     "name": "Plant Repair and Maintenance",
+     "job_family": "Production Services",
+     "sub_job_family": "Plant Repair and Maintenance"
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "code": "EQS",
+   "name": "Equipment Services",
+   "sub_functions": [
+    {
+     "code": "ESU",
+     "name": "Equipment Supply",
+     "job_family": "Equipment Services",
+     "sub_job_family": "Equipment Operations"
+    },
+    {
+     "code": "EOP",
+     "name": "Equipment Operations",
+     "job_family": "Equipment Services",
+     "sub_job_family": "Equipment Operations"
+    },
+    {
+     "code": "ERM",
+     "name": "Equipment Repair and Maintenance",
+     "job_family": "Equipment Services",
+     "sub_job_family": "Equipment Repair and Maintenance"
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "code": "CEX",
+   "name": "Construction Excellence",
+   "sub_functions": [
+    {
+     "code": "EEX",
+     "name": "Execution Excellence",
+     "job_family": "Construction Excellence",
+     "sub_job_family": "Execution Excellence"
+    },
+    {
+     "code": "PEX",
+     "name": "Production Excellence",
+     "job_family": "Construction Excellence",
+     "sub_job_family": "Production Excellence"
+    },
+    {
+     "code": "EQE",
+     "name": "Equipment Excellence",
+     "job_family": "Construction Excellence",
+     "sub_job_family": "Equipment Excellence"
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "code": "PCM",
+   "name": "Project Controls Management",
+   "sub_functions": [
+    {
+     "code": "PBC",
+     "name": "Project Budget and Cost Control",
+     "job_family": "Project Control",
+     "sub_job_family": "Cost Control"
+    },
+    {
+     "code": "PPS",
+     "name": "Project Planning and Scheduling",
+     "job_family": "Project Control",
+     "sub_job_family": "Planning and Scheduling"
+    },
+    {
+     "code": "PRM",
+     "name": "Project Risk Management",
+     "job_family": "Project Control",
+     "sub_job_family": "Project Risk Management"
+    },
+    {
+     "code": "PDM",
+     "name": "Project Document Management",
+     "job_family": "Project Control",
+     "sub_job_family": "Document Control"
+    },
+    {
+     "code": "SMC",
+     "name": "Subcontracting and Material Control",
+     "job_family": "Project Control",
+     "sub_job_family": "Material Control"
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "code": "PDL",
+   "name": "Project Delivery Management",
+   "sub_functions": [
+    {
+     "code": "SCA",
+     "name": "Subcontractor Administration",
+     "job_family": "Project Delivery Management",
+     "sub_job_family": "Project Delivery"
+    },
+    {
+     "code": "PIM",
+     "name": "Project Interface Management",
+     "job_family": "Project Delivery Management",
+     "sub_job_family": "Project Delivery"
+    },
+    {
+     "code": "PML",
+     "name": "Project Management Leadership",
+     "job_family": "Project Delivery Management",
+     "sub_job_family": "Project Delivery"
+    },
+    {
+     "code": "PHO",
+     "name": "Project Handover",
+     "job_family": "Project Delivery Management",
+     "sub_job_family": "Project Delivery"
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "code": "PPM",
+   "name": "Project Performance Management",
+   "sub_functions": [
+    {
+     "code": "PPR",
+     "name": "Projects Performance Executive Reporting",
+     "job_family": "Project Control",
+     "sub_job_family": "Projects Performance"
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "code": "CCM",
+   "name": "Contracts and Commercial",
+   "sub_functions": [
+    {
+     "code": "CTM",
+     "name": "Contracts and Claims Management",
+     "job_family": "Contracts and Commercial",
+     "sub_job_family": "Contracts Management"
+    },
+    {
+     "code": "COM",
+     "name": "Commercial Management",
+     "job_family": "Contracts and Commercial",
+     "sub_job_family": "Commercial Management"
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "code": "TCO",
+   "name": "Technical Office",
+   "sub_functions": [
+    {
+     "code": "DEN",
+     "name": "Design and Engineering",
+     "job_family": "Technical and Engineering",
+     "sub_job_family": "Design and Engineering"
+    },
+    {
+     "code": "BID",
+     "name": "Bidding",
+     "job_family": "Technical and Engineering",
+     "sub_job_family": "Bidding and Estimation"
+    },
+    {
+     "code": "BIM",
+     "name": "Building Information Modelling",
+     "job_family": "Technical and Engineering",
+     "sub_job_family": "Building Information Modelling"
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "code": "QMS",
+   "name": "Quality Management",
+   "sub_functions": [
+    {
+     "code": "QGC",
+     "name": "Quality Governance and Compliance",
+     "job_family": "Quality Management",
+     "sub_job_family": "Quality Assurance"
+    },
+    {
+     "code": "QAS",
+     "name": "Quality Assurance",
+     "job_family": "Quality Management",
+     "sub_job_family": "Quality Assurance"
+    },
+    {
+     "code": "QCT",
+     "name": "Quality Control",
+     "job_family": "Quality Management",
+     "sub_job_family": "Quality Control"
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "code": "HSE",
+   "name": "HSE Management",
+   "sub_functions": [
+    {
+     "code": "HGC",
+     "name": "HSE Governance and Compliance",
+     "job_family": "HSE Management",
+     "sub_job_family": "HSE Assurance"
+    },
+    {
+     "code": "HAS",
+     "name": "HSE Assurance",
+     "job_family": "HSE Management",
+     "sub_job_family": "HSE Assurance"
+    },
+    {
+     "code": "HSO",
+     "name": "Occupational Health and Safety Operations",
+     "job_family": "HSE Management",
+     "sub_job_family": "Health and Safety Management"
+    },
+    {
+     "code": "ESO",
+     "name": "Environmental Sustainability Operations",
+     "job_family": "HSE Management",
+     "sub_job_family": "Environmental Management"
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "code": "FIN",
+   "name": "Finance",
+   "sub_functions": [
+    {
+     "code": "ACM",
+     "name": "Accounting Management",
+     "job_family": "Finance",
+     "sub_job_family": "Accounting"
+    },
+    {
+     "code": "BCF",
+     "name": "Banking and Credit Facilities Management",
+     "job_family": "Finance",
+     "sub_job_family": "Treasury Management"
+    },
+    {
+     "code": "BFR",
+     "name": "Budgeting and Financial Reporting",
+     "job_family": "Finance",
+     "sub_job_family": "Budgeting and Financial Reporting"
+    },
+    {
+     "code": "CSM",
+     "name": "Cash Management",
+     "job_family": "Finance",
+     "sub_job_family": "Treasury Management"
+    },
+    {
+     "code": "COL",
+     "name": "Collection Management",
+     "job_family": "Finance",
+     "sub_job_family": "Accounting"
+    },
+    {
+     "code": "FIA",
+     "name": "Financial Audit",
+     "job_family": "Finance",
+     "sub_job_family": "Financial Audit"
+    },
+    {
+     "code": "FAS",
+     "name": "Financial Analysis, Systems Management and Advisory",
+     "job_family": "Finance",
+     "sub_job_family": "Financial Analysis and Advisory"
+    },
+    {
+     "code": "ZTC",
+     "name": "Zakat, Tax & Statutory and Regulatory Compliance",
+     "job_family": "Finance",
+     "sub_job_family": "Tax & Statutory Compliance"
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "code": "HCM",
+   "name": "Human Capital Management",
+   "sub_functions": [
+    {
+     "code": "HRO",
+     "name": "HR Operations",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "HR Operations and Employee Services"
+    },
+    {
+     "code": "TAC",
+     "name": "Talent Acquisition",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "Talent Acquisition"
+    },
+    {
+     "code": "WGP",
+     "name": "Workforce Goal and Performance Management",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "Learning and Performance Management"
+    },
+    {
+     "code": "TRN",
+     "name": "Training",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "Learning and Performance Management"
+    },
+    {
+     "code": "CBM",
+     "name": "Compensation and Benefits Management",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "Rewards Management"
+    },
+    {
+     "code": "LDV",
+     "name": "Leadership Development",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "Learning and Performance Management"
+    },
+    {
+     "code": "ODV",
+     "name": "Organization Development",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "OD and Manpower Planning"
+    },
+    {
+     "code": "MPP",
+     "name": "Manpower Planning",
+     "job_family": "Human Capital Management",
+     "sub_job_family": "OD and Manpower Planning"
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "code": "SCM",
+   "name": "Supply Chain Management",
+   "sub_functions": [
+    {
+     "code": "PRO",
+     "name": "Procurement Operations",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "NGA",
+     "name": "Negotiation and Awarding",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "STC",
+     "name": "Subcontracting Sourcing-To-Contract",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "PTP",
+     "name": "Planning and Technical Packaging",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "SSM",
+     "name": "Strategic Sourcing Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "VRM",
+     "name": "Vendor Relationship Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Procurement and Sourcing"
+    },
+    {
+     "code": "SPG",
+     "name": "SCM Performance and Governance Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "SCM Performance and Governance"
+    },
+    {
+     "code": "WHM",
+     "name": "Warehousing Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Warehouse and Inventory Management"
+    },
+    {
+     "code": "INM",
+     "name": "Inventory Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Warehouse and Inventory Management"
+    },
+    {
+     "code": "LGM",
+     "name": "Logistics Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Logistics Operations"
+    },
+    {
+     "code": "FLM",
+     "name": "Fuel Management",
+     "job_family": "Supply Chain Management",
+     "sub_job_family": "Logistics Operations"
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "code": "ICT",
+   "name": "ICT and Digitalization",
+   "sub_functions": [
+    {
+     "code": "IGP",
+     "name": "IT Governance and Project Management",
+     "job_family": "ICT and Digitalization",
+     "sub_job_family": "IT Governance and Project Management"
+    },
+    {
+     "code": "IOI",
+     "name": "IT Operations and Infrastructure",
+     "job_family": "ICT and Digitalization",
+     "sub_job_family": "IT Operations and Infrastructure"
+    },
+    {
+     "code": "EBA",
+     "name": "Enterprise Business Applications",
+     "job_family": "ICT and Digitalization",
+     "sub_job_family": "Enterprise Business Applications"
+    },
+    {
+     "code": "DIN",
+     "name": "Digitalization and Innovation",
+     "job_family": "ICT and Digitalization",
+     "sub_job_family": "Digitalization and Innovation"
+    },
+    {
+     "code": "CIC",
+     "name": "Cybersecurity and IT Compliance",
+     "job_family": "ICT and Digitalization",
+     "sub_job_family": "Cybersecurity and IT Compliance"
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "code": "SUP",
+   "name": "Support Services",
+   "sub_functions": [
+    {
+     "code": "ACS",
+     "name": "Accommodation Services",
+     "job_family": "Support Services",
+     "sub_job_family": "Facilities and Accomodation"
+    },
+    {
+     "code": "FMS",
+     "name": "Facility Management Services",
+     "job_family": "Support Services",
+     "sub_job_family": "Facilities and Accomodation"
+    },
+    {
+     "code": "INS",
+     "name": "Insurance Services",
+     "job_family": "Support Services",
+     "sub_job_family": "Insurance Management"
+    },
+    {
+     "code": "SES",
+     "name": "Security Services",
+     "job_family": "Support Services",
+     "sub_job_family": "Security Operations"
+    },
+    {
+     "code": "TRS",
+     "name": "Transportation Services",
+     "job_family": "Support Services",
+     "sub_job_family": "Transportation and Fleet Services"
+    },
+    {
+     "code": "VIM",
+     "name": "Violations Management",
+     "job_family": "Support Services",
+     "sub_job_family": "Compliance Enforcement"
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "code": "BDV",
+   "name": "Business Development",
+   "sub_functions": [
+    {
+     "code": "BDG",
+     "name": "Business Development and Growth",
+     "job_family": "Business Development",
+     "sub_job_family": "Business Development and Growth"
+    },
+    {
+     "code": "PGI",
+     "name": "Products Growth and Investment",
+     "job_family": "Business Development",
+     "sub_job_family": "Business Development and Growth"
+    },
+    {
+     "code": "KAM",
+     "name": "Key Account Management",
+     "job_family": "Business Development",
+     "sub_job_family": "Strategic Accounts and Partnerships"
+    },
+    {
+     "code": "PAM",
+     "name": "Partnerships and Alliances Management",
+     "job_family": "Business Development",
+     "sub_job_family": "Strategic Accounts and Partnerships"
+    },
+    {
+     "code": "MAI",
+     "name": "M&A and Growth Incubation Management",
+     "job_family": "Business Development",
+     "sub_job_family": "Investment, M&A and Growth Ventures"
+    },
+    {
+     "code": "PPG",
+     "name": "Pipeline Performance and Governance Management",
+     "job_family": "Business Development",
+     "sub_job_family": "Business Development and Growth"
+    },
+    {
+     "code": "PDP",
+     "name": "Privatization and Development Project",
+     "job_family": "Business Development",
+     "sub_job_family": "Investment, M&A and Growth Ventures"
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "code": "LOC",
+   "name": "Local Content Management",
+   "sub_functions": [
+    {
+     "code": "MLC",
+     "name": "Mandatory List Compliance",
+     "job_family": "Local Content Management",
+     "sub_job_family": "Local Content Reporting and Compliance"
+    },
+    {
+     "code": "LCM",
+     "name": "Local Content Measurement",
+     "job_family": "Local Content Management",
+     "sub_job_family": "Local Content Reporting and Compliance"
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "code": "CCO",
+   "name": "Corporate Communication",
+   "sub_functions": [
+    {
+     "code": "CRC",
+     "name": "Creative Content Production",
+     "job_family": "Corporate Communication",
+     "sub_job_family": "Creative Content"
+    },
+    {
+     "code": "ICO",
+     "name": "Internal Communication and Events",
+     "job_family": "Corporate Communication",
+     "sub_job_family": "Communication and Events Management"
+    },
+    {
+     "code": "MPR",
+     "name": "Marketing and Public Relations",
+     "job_family": "Corporate Communication",
+     "sub_job_family": "Marketing and Public Relations"
+    }
+   ]
+  }
+ ]
+}

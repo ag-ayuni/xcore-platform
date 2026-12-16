@@ -1,0 +1,2084 @@
+{
+ "name": "Finance · Accounting Management · Accounts payable",
+ "source": "Accounts payable processes pasted by the Business Applications team (Dec 2026)",
+ "note": "Process SME and Process Owner hold position titles — enter the names. Scores, KPIs, entities, domains and onshore / offshore are proposals for the process owner to confirm. ACM-FIN-13-098 stands for the credit memo process whose code is TBD.",
+ "processes": [
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-059",
+   "order": 59,
+   "name": "Create advance payment invoices for suppliers",
+   "description": "Record a supplier's advance payment as a prepayment invoice in Oracle Payables, matched to the advance terms of the purchase order and the contract, then validate, approve and account it. The prepayment can then be paid and later applied against the supplier's standard invoices.",
+   "scope_exclusion": "In: receipt of the signed advance payment invoice to the prepayment accounted in the GL. Out: the payment run and the recovery of the prepayment on standard invoices.",
+   "start_trigger": "Signed supplier advance payment invoice received",
+   "outcome": "Prepayment invoice approved and accounted in the GL",
+   "previous": [
+    "PRO-SCM-15-030"
+   ],
+   "previous_note": "Purchase order / contract with advance payment terms issued (Procurement)",
+   "next": [
+    "ACM-FIN-13-066"
+   ],
+   "next_note": "Supplier payment run (Treasury); prepayment recovered on standard invoices",
+   "entities": [
+    "HLD",
+    "ISB",
+    "EQP",
+    "PRD"
+   ],
+   "domains": [
+    "PMS",
+    "COS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Offshore",
+   "policies": "Delegation of Authority (DOA) matrix; Procurement Policy; Finance Accounts Payable Policy; ZATCA VAT and e-invoicing regulations",
+   "frequency": "Event-Driven",
+   "volume": "~20 advance invoices / month",
+   "scores": {
+    "business_impact": 3,
+    "financial_impact": 4,
+    "control_compliance": 4,
+    "frequency": 2,
+    "volume": 2,
+    "manual_effort": 3,
+    "system_enablement": 5,
+    "automation_potential": 3,
+    "data_quality": 4,
+    "integration_simplicity": 4
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Working days from create to accounting",
+     "target": "<= 3 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice creation and accounting dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "Prepayment invoice created and submitted for approval",
+     "target": "within 2 working days of receipt",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-059-01",
+     "title": "Advance paid above the advance amount or percentage agreed in the PO and the contract",
+     "step": "T-ACM-FIN-13-059-01",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 5,
+     "control": "Amount and percentage matched to the PO advance terms and the contract before entry",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Signed advance payment invoice received",
+    "outcome": "Prepayment accounted in the GL",
+    "start_event": "message",
+    "start_partner": "Supplier",
+    "partners": [
+     "Supplier"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Receive and match the advance invoice",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Purchasing",
+      "description": "Receive the supplier's advance payment invoice, signed by an authorised signatory, and match its amount and percentage with the advance of the purchase order and the contract.",
+      "data_in": "Signed advance payment invoice",
+      "data_out": "Matched advance invoice",
+      "sla": "≤ 1 working day",
+      "control_point": "Control: invoice amount and percentage equal the PO advance and the contract terms",
+      "decision_point": "Invoice matches the PO advance?",
+      "decision_exits": "Yes → 02; No → 06",
+      "tasks": [
+       {
+        "description": "Receive the advance payment invoice and confirm an authorised supplier signatory signed it",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice signed by an authorised signatory of the supplier"
+       },
+       {
+        "description": "Retrieve the purchase order and compare the advance amount and percentage with the contract",
+        "system_screen": "Oracle Fusion > Procurement > Purchase Orders > Manage Orders",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice amount = PO advance amount; percentage = contract advance percentage",
+        "is_control": true,
+        "evidence_retained": "PO advance line and contract clause attached to the invoice"
+       },
+       {
+        "description": "Return a non-matching invoice to the supplier with the reason",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Create the prepayment invoice",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create the invoice in Oracle Payables with the type Prepayment, matched to the advance of the purchase order.",
+      "data_in": "Matched advance invoice",
+      "data_out": "Created prepayment invoice",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Enter the invoice header with type Prepayment, supplier site, number, date and amount",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice type = Prepayment; invoice number unique per supplier"
+       },
+       {
+        "description": "Match the prepayment to the advance line of the purchase order",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Attach the signed invoice and the contract advance clause",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the prepayment invoice in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "Created prepayment invoice",
+      "data_out": "Prepayment invoice submitted for approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the prepayment invoice and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the prepayment invoice for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Approve the prepayment invoice",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review the prepayment invoice, its matching and its attachments in the approval workflow, then approve it or reject it with the reason.",
+      "data_in": "Prepayment invoice submitted for approval",
+      "data_out": "Approved prepayment invoice",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: approval within the Delegation of Authority (DOA) limits",
+      "decision_point": "Invoice approved?",
+      "decision_exits": "Approved → 05; Rejected → 02",
+      "tasks": [
+       {
+        "description": "Review the prepayment invoice, the matched documents and the attachments",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "Approver within the DOA limit for the invoice amount",
+        "is_control": true,
+        "evidence_retained": "Approval history of the invoice in the workflow"
+       },
+       {
+        "description": "Approve the prepayment invoice, or reject it with the reason for correction",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "A rejection carries a comment"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger (supplier prepayment account).",
+      "data_in": "Approved prepayment invoice",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Journal posted to the correct liability and expense / asset accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": "end"
+     },
+     {
+      "name": "Invoice returned to the supplier",
+      "role": "Accountant, AP and AR",
+      "type": "end-message",
+      "partner": "Supplier"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion, Oracle Unifier, Tekwin",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-066",
+   "order": 66,
+   "name": "Create the AP invoices for suppliers",
+   "description": "Receive, validate, match and approve supplier invoices for payment. Each invoice is matched with the purchase order and the goods received note (3-way, or 4-way with inspection), approved per the DOA and accounted in the General Ledger.",
+   "scope_exclusion": "In: invoice receipt to approved for payment. Out: payment run.",
+   "start_trigger": "Supplier invoice received",
+   "outcome": "Invoice approved for payment",
+   "previous": [
+    "PRO-SCM-15-030",
+    "ACM-FIN-13-059"
+   ],
+   "previous_note": "Goods or services received (GRN) against the purchase order",
+   "next": [
+    "ACM-FIN-13-069"
+   ],
+   "next_note": "Supplier payment run (Treasury)",
+   "entities": [
+    "ISB",
+    "EQP"
+   ],
+   "domains": [
+    "PMS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Offshore",
+   "policies": "Procurement Policy v4; VAT regulation; Delegation of Authority (DOA) matrix",
+   "frequency": "Daily",
+   "volume": "50 invoices / day",
+   "scores": {
+    "business_impact": 4,
+    "financial_impact": 5,
+    "control_compliance": 5,
+    "frequency": 5,
+    "volume": 5,
+    "manual_effort": 4,
+    "system_enablement": 5,
+    "automation_potential": 5,
+    "data_quality": 4,
+    "integration_simplicity": 3
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Working days from create to accounting",
+     "target": "<= 5 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice creation and accounting dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "Completed within 5 working days",
+     "target": "",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-066-01",
+     "title": "Invoice paid for goods not received or above the PO price",
+     "step": "T-ACM-FIN-13-066-02",
+     "owner": "Accounting Group Leader",
+     "likelihood": 3,
+     "impact": 5,
+     "control": "System 3 / 4-way match with tolerances; a match hold blocks payment",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Supplier invoice received",
+    "outcome": "Invoice approved for payment",
+    "start_event": "message",
+    "start_partner": "Supplier",
+    "partners": [
+     "Supplier"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Receive the supplier invoice",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Microsoft 365",
+      "description": "Receive the supplier invoice with the goods received note (GRN) and the supporting documents.",
+      "data_in": "Supplier invoice, GRN and supporting documents",
+      "data_out": "Complete invoice package",
+      "sla": "≤ 1 working day",
+      "decision_point": "Invoice and documents complete?",
+      "decision_exits": "Yes → 02; No → 06",
+      "tasks": [
+       {
+        "description": "Receive the invoice with the GRN and the supporting documents",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Check the tax invoice fields: VAT number, QR code, PO number and amounts",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction",
+        "validation_rules": "Valid ZATCA tax invoice; PO number quoted"
+       },
+       {
+        "description": "Return an incomplete invoice package to the supplier with the missing items",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Create and match the invoice",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create the invoice in AP and match it with the purchase order and the GRN (3-way or 4-way match).",
+      "data_in": "Complete invoice package",
+      "data_out": "Created and matched invoice",
+      "sla": "≤ 1 working day",
+      "control_point": "Control: invoice, PO and receipt (and inspection) agree within the match tolerances",
+      "tasks": [
+       {
+        "description": "Enter the invoice header with supplier site, number, date, amount and tax",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice number unique per supplier"
+       },
+       {
+        "description": "Match the invoice lines to the purchase order receipts (3-way) or accepted quantities (4-way)",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction",
+        "validation_rules": "Quantity and price within the match tolerances",
+        "is_control": true,
+        "evidence_retained": "Match details and receipt numbers on the invoice lines"
+       },
+       {
+        "description": "Attach the invoice, the GRN and the supporting documents",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the invoice in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "Created and matched invoice",
+      "data_out": "Invoice submitted for approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the invoice and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the invoice for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Approve the supplier invoice",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review the invoice, its matching and its attachments in the approval workflow, then approve it or reject it with the reason.",
+      "data_in": "Invoice submitted for approval",
+      "data_out": "Approved invoice",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: approval within the Delegation of Authority (DOA) limits",
+      "decision_point": "Invoice approved?",
+      "decision_exits": "Approved → 05; Rejected → 02",
+      "tasks": [
+       {
+        "description": "Review the invoice, the matched documents and the attachments",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "Approver within the DOA limit for the invoice amount",
+        "is_control": true,
+        "evidence_retained": "Approval history of the invoice in the workflow"
+       },
+       {
+        "description": "Approve the invoice, or reject it with the reason for correction",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "A rejection carries a comment"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger.",
+      "data_in": "Approved invoice",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Journal posted to the correct liability and expense / asset accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": "end"
+     },
+     {
+      "name": "Invoice returned to the supplier",
+      "role": "Accountant, AP and AR",
+      "type": "end-message",
+      "partner": "Supplier"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-069",
+   "order": 69,
+   "name": "Settle vendor and customer balances by netting",
+   "description": "Offset the amounts payable to and receivable from the same party (a supplier that is also a customer) under a signed netting agreement, using Oracle Fusion AP / AR Netting, so that only the net balance is paid or collected.",
+   "scope_exclusion": "In: signed netting agreement letter to the settled netting batch posted in the GL and communicated. Out: payment or collection of the net balance.",
+   "start_trigger": "Netting agreement letter signed with a party that has AP and AR balances",
+   "outcome": "Netting batch settled, posted to the GL and the party informed",
+   "previous": [
+    "ACM-FIN-13-066"
+   ],
+   "previous_note": "Customer invoices raised in Receivables (Collection Management)",
+   "next_note": "Payment or collection of the remaining net balance",
+   "entities": [
+    "HLD",
+    "ISB",
+    "EQP",
+    "PRD"
+   ],
+   "domains": [
+    "COS"
+   ],
+   "in_projects": false,
+   "delivery_location": "Onshore",
+   "policies": "Delegation of Authority (DOA) matrix; Finance Accounts Payable and Receivable Policy; signed netting agreement",
+   "frequency": "Monthly",
+   "volume": "~10 netting settlements / month",
+   "scores": {
+    "business_impact": 3,
+    "financial_impact": 4,
+    "control_compliance": 4,
+    "frequency": 3,
+    "volume": 2,
+    "manual_effort": 3,
+    "system_enablement": 4,
+    "automation_potential": 3,
+    "data_quality": 4,
+    "integration_simplicity": 4
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Days from agreement letter to settlement",
+     "target": "<= 5 days",
+     "unit": "days",
+     "data_source": "Oracle Fusion Netting (agreement letter and settlement dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "Netting batch settled after the agreement letter is signed",
+     "target": "within 5 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-069-01",
+     "title": "Balances netted without a valid signed agreement or for disputed invoices",
+     "step": "T-ACM-FIN-13-069-04",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 4,
+     "control": "Supervisor reviews the settlement against the signed agreement and the confirmed balances before settling",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Netting agreement letter signed",
+    "outcome": "Netting settled and party informed",
+    "start_event": "message",
+    "start_partner": "Supplier / customer",
+    "partners": [
+     "Supplier / customer"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Identify the parties to net",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / Receivables",
+      "description": "Identify the parties that have both AP and AR balances, as stated in the netting agreement letter.",
+      "data_in": "Signed netting agreement letter",
+      "data_out": "Confirmed AP and AR balances of the party",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Review the netting agreement letter signed by the party",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction",
+        "validation_rules": "Letter signed by authorised signatories of both parties"
+       },
+       {
+        "description": "Run the supplier and customer balance reports for the party",
+        "system_screen": "Oracle Fusion > Payables / Receivables > Reports > Supplier and Customer Balance",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Confirm the open, undisputed invoices that can be netted",
+        "system_screen": "Oracle Fusion > Payables / Receivables > Reports > Supplier and Customer Balance",
+        "frequency": "Per transaction",
+        "validation_rules": "Only undisputed, approved and due transactions are netted"
+       }
+      ]
+     },
+     {
+      "name": "Create the netting agreement",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create the netting agreement in Oracle Fusion with the supplier and customer sites and the netting rules.",
+      "data_in": "Confirmed AP and AR balances of the party",
+      "data_out": "Netting agreement",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Enter the netting agreement with name, dates, currency and settlement rules",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Agreements",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Select the supplier and customer sites and the transaction types to net",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Agreements",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Attach the signed agreement letter",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Create and submit the netting batch",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create the netting settlement batch for the agreement (Oracle AP / AR Netting) and submit it.",
+      "data_in": "Netting agreement",
+      "data_out": "Submitted netting batch",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Create the netting settlement for the agreement",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Settlements",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the proposed transactions and the net amount",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Settlements",
+        "frequency": "Per transaction",
+        "validation_rules": "Net amount = selected AP balance − selected AR balance"
+       },
+       {
+        "description": "Submit the netting settlement for review",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Settlements",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Group Coordinator after 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Review and settle the netting batch",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Review and settle the netting batch and transfer the journal entries to the General Ledger.",
+      "data_in": "Submitted netting batch",
+      "data_out": "Settled netting posted in the GL",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: settlement agrees with the signed agreement and the confirmed balances",
+      "decision_point": "Is the netting batch correct?",
+      "decision_exits": "Yes → 05; No → 03",
+      "tasks": [
+       {
+        "description": "Review the settlement against the agreement and the confirmed balances",
+        "system_screen": "Oracle Fusion > Payables > Netting > Manage Netting Settlements",
+        "frequency": "Per transaction",
+        "is_control": true,
+        "evidence_retained": "Reviewed settlement report attached to the agreement"
+       },
+       {
+        "description": "Settle the netting batch and transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Reconcile the netted balances",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / Receivables",
+      "description": "Confirm that the netted amounts are cleared on both the supplier and the customer ledgers, then send the netting statement to the party.",
+      "data_in": "Settled netting posted in the GL",
+      "data_out": "Reconciled balances; netting statement sent",
+      "sla": "≤ 1 working day after settlement",
+      "control_point": "Control: netted amounts cleared on both ledgers",
+      "tasks": [
+       {
+        "description": "Reconcile the supplier and customer balances of the party after the netting",
+        "system_screen": "Oracle Fusion > Payables / Receivables > Reports > Supplier and Customer Balance",
+        "frequency": "Per transaction",
+        "validation_rules": "Netted amount cleared on the AP and the AR ledger",
+        "is_control": true,
+        "evidence_retained": "Balance reports saved with the netting agreement"
+       },
+       {
+        "description": "Send the netting statement to the party",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       }
+      ],
+      "next": "end"
+     }
+    ],
+    "end_event": "message",
+    "end_partner": "Supplier / customer"
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-086",
+   "order": 86,
+   "name": "Approve and account subcontractor retention releases",
+   "description": "Approve a subcontractor's request to release retention once the contract conditions are met (warranty period ended, final acceptance issued, retention balance available), then create the retention release invoice in AP and its accounting.",
+   "scope_exclusion": "In: retention release request notification to the release invoice accounted in the GL. Out: payment of the released retention.",
+   "start_trigger": "Retention release request received from the subcontract agreement",
+   "outcome": "Retention release invoice approved and accounted in the GL",
+   "previous": [
+    "ACM-FIN-13-097"
+   ],
+   "previous_note": "Final acceptance / end of the warranty (defects liability) period",
+   "next_note": "Subcontractor payment run (Treasury)",
+   "entities": [
+    "ISB",
+    "PRD"
+   ],
+   "domains": [
+    "PMS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Onshore",
+   "policies": "Delegation of Authority (DOA) matrix; Subcontracting Policy and subcontract agreement terms; ZATCA VAT and e-invoicing regulations",
+   "frequency": "Event-Driven",
+   "volume": "~15 release requests / month",
+   "scores": {
+    "business_impact": 3,
+    "financial_impact": 4,
+    "control_compliance": 5,
+    "frequency": 2,
+    "volume": 2,
+    "manual_effort": 3,
+    "system_enablement": 4,
+    "automation_potential": 3,
+    "data_quality": 3,
+    "integration_simplicity": 3
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Working days from notification to accounting",
+     "target": "<= 7 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Subcontract Management / Payables (notification and accounting dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "Release request reviewed",
+     "target": "within 3 working days of the notification",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-086-01",
+     "title": "Retention released before the warranty ends or above the retained balance",
+     "step": "T-ACM-FIN-13-086-02",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 5,
+     "control": "Review of contract terms, warranty end, final acceptance and retention balance with DOA approval",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Retention release request received",
+    "outcome": "Retention release accounted",
+    "start_event": "message",
+    "start_partner": "Subcontractor",
+    "partners": [
+     "Subcontractor"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Register the retention release request",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Register the notification of the retention release request from the subcontract agreement (Subcontract Management screen).",
+      "data_in": "Retention release request notification",
+      "data_out": "Release request with the subcontract agreement",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Retrieve the retention release notification from the worklist",
+        "system_screen": "Oracle Fusion > Notifications > Worklist",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Retrieve the subcontract agreement and the retention ledger of the subcontractor",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Review and approve the retention release",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Review and approve the request as per the DOA matrix: contract terms, warranty end date, final acceptance and the retention balance.",
+      "data_in": "Release request with the subcontract agreement",
+      "data_out": "Approved retention release",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: warranty ended, final acceptance issued and amount within the retention balance",
+      "decision_point": "Release conditions met?",
+      "decision_exits": "Yes → 03; No → 07",
+      "tasks": [
+       {
+        "description": "Check the contract retention terms and the warranty end date",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "Warranty (defects liability) period ended"
+       },
+       {
+        "description": "Verify the final acceptance certificate and the retention balance",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "Release amount ≤ retention balance",
+        "is_control": true,
+        "evidence_retained": "Final acceptance certificate attached to the request"
+       },
+       {
+        "description": "Approve the release request as per the DOA matrix",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor after 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Confirm the retention release invoice in AP",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Confirm that the interface created the retention release invoice in AP for the approved amount.",
+      "data_in": "Approved retention release",
+      "data_out": "Retention release invoice",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Confirm the interface created the retention release invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Verify the invoice amount and supplier site against the approved release",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice amount = approved release amount"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the retention release invoice in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "Retention release invoice",
+      "data_out": "Retention release invoice submitted for approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the retention release invoice and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the retention release invoice for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Approve the retention release invoice",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review the retention release invoice, its matching and its attachments in the approval workflow, then approve it or reject it with the reason.",
+      "data_in": "Retention release invoice submitted for approval",
+      "data_out": "Approved retention release invoice",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: approval within the Delegation of Authority (DOA) limits",
+      "decision_point": "Invoice approved?",
+      "decision_exits": "Approved → 06; Rejected → 03",
+      "tasks": [
+       {
+        "description": "Review the retention release invoice, the matched documents and the attachments",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "Approver within the DOA limit for the invoice amount",
+        "is_control": true,
+        "evidence_retained": "Approval history of the invoice in the workflow"
+       },
+       {
+        "description": "Approve the retention release invoice, or reject it with the reason for correction",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "A rejection carries a comment"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger (retention payable account).",
+      "data_in": "Approved retention release invoice",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Journal posted to the correct liability and expense / asset accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": "end"
+     },
+     {
+      "name": "Subcontractor informed of the rejection",
+      "role": "Accountant, AP and AR",
+      "type": "end-message",
+      "partner": "Subcontractor"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-094",
+   "order": 94,
+   "name": "Create the accrual entries for subcontractors",
+   "description": "Accrue the cost of the work done by subcontractors from the approved interim payment applications (IPA), so that project costs are recognised in the period. The accrual entry is created and transferred to the GL by a scheduled process.",
+   "scope_exclusion": "In: IPA notification to the accrual journal in the GL. Out: the IPC invoice that reverses the accrual.",
+   "start_trigger": "Interim payment application (IPA) notification received from the subcontract agreement",
+   "outcome": "Subcontractor accrual posted in the GL",
+   "previous_note": "Subcontractor submits the IPA for the work done in the period",
+   "next": [
+    "ACM-FIN-13-097"
+   ],
+   "entities": [
+    "ISB",
+    "PRD"
+   ],
+   "domains": [
+    "PMS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Onshore",
+   "policies": "Delegation of Authority (DOA) matrix; Subcontracting Policy and subcontract agreement terms; ZATCA VAT and e-invoicing regulations; month-end closing calendar",
+   "frequency": "Monthly",
+   "volume": "~100 IPAs / month",
+   "scores": {
+    "business_impact": 4,
+    "financial_impact": 4,
+    "control_compliance": 4,
+    "frequency": 3,
+    "volume": 4,
+    "manual_effort": 4,
+    "system_enablement": 4,
+    "automation_potential": 4,
+    "data_quality": 3,
+    "integration_simplicity": 3
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "IPAs accrued in the period they are received",
+     "target": ">= 98%",
+     "unit": "%",
+     "data_source": "Oracle Fusion Subcontract Management / General Ledger",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "IPA reviewed and submitted",
+     "target": "within 2 working days of the notification",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-094-01",
+     "title": "Accrued cost overstated against the work actually done",
+     "step": "T-ACM-FIN-13-094-03",
+     "owner": "Accounting Group Leader",
+     "likelihood": 3,
+     "impact": 4,
+     "control": "Supervisor approves the IPA against the subcontract agreement before the accrual is created",
+     "control_type": "Detective",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "IPA notification received",
+    "outcome": "Accrual posted in the GL",
+    "start_event": "message",
+    "start_partner": "Subcontractor",
+    "partners": [
+     "Subcontractor"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Register the IPA notification",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Register the IPA notification from the subcontract agreement.",
+      "data_in": "IPA notification",
+      "data_out": "IPA with the subcontract agreement",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Retrieve the IPA notification from the worklist",
+        "system_screen": "Oracle Fusion > Notifications > Worklist",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Retrieve the subcontract agreement and the previous IPAs",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Review the IPA and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Review the IPA against the subcontract agreement (rates, quantities, cumulative values) and initiate it for approval.",
+      "data_in": "IPA with the subcontract agreement",
+      "data_out": "Reviewed IPA in approval",
+      "sla": "≤ 2 working days",
+      "tasks": [
+       {
+        "description": "Compare the IPA rates and quantities with the subcontract agreement",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "IPA rates = agreement rates; cumulative quantity ≤ agreement quantity"
+       },
+       {
+        "description": "Submit the reviewed IPA for approval",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Group Coordinator after 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Review and approve the IPA",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Review and approve the IPA, or return it to the accountant for correction.",
+      "data_in": "Reviewed IPA in approval",
+      "data_out": "Approved IPA",
+      "sla": "≤ 1 working day",
+      "control_point": "Control: IPA values agree with the agreement and the work done",
+      "decision_point": "Is the IPA approved?",
+      "decision_exits": "Approved → 04; Returned → 02",
+      "tasks": [
+       {
+        "description": "Review the IPA values against the agreement and the progress",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "is_control": true,
+        "evidence_retained": "Approval history on the IPA"
+       },
+       {
+        "description": "Approve the IPA or return it with comments",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Create and transfer the accrual entry",
+      "role": "Accountant, AP and AR",
+      "type": "system",
+      "system": "Oracle Fusion (scheduled process)",
+      "description": "The accrual entry is created and transferred to the GL automatically by a scheduled process.",
+      "data_in": "Approved IPA",
+      "data_out": "Accrual journal in the GL",
+      "sla": "Next scheduled run (daily)",
+      "tasks": [
+       {
+        "description": "Run the scheduled process that creates the subcontractor accrual journal",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Create Accounting (subcontract accruals)",
+        "frequency": "Daily"
+       },
+       {
+        "description": "Transfer the accrual journal to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Daily"
+       }
+      ]
+     },
+     {
+      "name": "Verify the accrual posted in the GL",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion General Ledger",
+      "description": "Check that the scheduled process posted the accrual of the approved IPA to the right accounts and project, and correct a failed run.",
+      "data_in": "Accrual journal in the GL",
+      "data_out": "Verified accrual",
+      "sla": "≤ 1 working day after the scheduled run",
+      "control_point": "Control: accrual amount equals the approved IPA",
+      "tasks": [
+       {
+        "description": "Compare the accrual journal with the approved IPA amount and the project",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Daily",
+        "validation_rules": "Journal amount = approved IPA amount; correct project and accounts",
+        "is_control": true,
+        "evidence_retained": "Journal reference recorded on the IPA"
+       },
+       {
+        "description": "Run the scheduled process again for an accrual that failed or was not created",
+        "system_screen": "Oracle Fusion > Scheduled Processes",
+        "frequency": "As required"
+       }
+      ],
+      "next": "end"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-095",
+   "order": 95,
+   "name": "Create the advance payment invoice for subcontractors",
+   "description": "Create the advance payment invoice of a subcontractor from the approved advance payment certificate, after checking that a valid advance payment guarantee or promissory note covers the advance, and account it on the subcontractor advance account.",
+   "scope_exclusion": "In: advance payment certificate notification to the advance invoice accounted in the GL. Out: payment and the recovery of the advance on IPCs.",
+   "start_trigger": "Advance payment certificate notification received",
+   "outcome": "Subcontractor advance invoice approved and accounted",
+   "previous_note": "Subcontract agreement with advance payment terms signed",
+   "next": [
+    "ACM-FIN-13-097"
+   ],
+   "next_note": "Subcontractor payment run (Treasury)",
+   "entities": [
+    "ISB",
+    "PRD"
+   ],
+   "domains": [
+    "PMS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Onshore",
+   "policies": "Delegation of Authority (DOA) matrix; Subcontracting Policy and subcontract agreement terms; ZATCA VAT and e-invoicing regulations; Bank Guarantees Policy",
+   "frequency": "Event-Driven",
+   "volume": "~8 advance certificates / month",
+   "scores": {
+    "business_impact": 3,
+    "financial_impact": 4,
+    "control_compliance": 5,
+    "frequency": 2,
+    "volume": 2,
+    "manual_effort": 3,
+    "system_enablement": 4,
+    "automation_potential": 3,
+    "data_quality": 3,
+    "integration_simplicity": 3
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Working days from notification to accounting",
+     "target": "<= 5 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Subcontract Management / Payables (notification and accounting dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "Advance invoice created",
+     "target": "within 3 working days of the approved certificate",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-095-01",
+     "title": "Advance paid without a valid guarantee or promissory note",
+     "step": "T-ACM-FIN-13-095-02",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 5,
+     "control": "Guarantee validity, amount and expiry verified before the certificate is approved",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Advance payment certificate received",
+    "outcome": "Advance invoice accounted",
+    "start_event": "message",
+    "start_partner": "Subcontractor",
+    "partners": [
+     "Subcontractor"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Register the advance payment certificate",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Register the notification of the advance payment certificate.",
+      "data_in": "Advance payment certificate notification",
+      "data_out": "Advance payment certificate",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Retrieve the advance payment certificate notification from the worklist",
+        "system_screen": "Oracle Fusion > Notifications > Worklist",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Retrieve the subcontract agreement advance terms",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Verify the advance payment guarantee",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Verify that a valid advance payment guarantee or promissory note covers the advance.",
+      "data_in": "Advance payment certificate",
+      "data_out": "Verified guarantee",
+      "sla": "≤ 1 working day",
+      "control_point": "Control: guarantee valid, unexpired and at least equal to the advance",
+      "decision_point": "Valid guarantee in place?",
+      "decision_exits": "Yes → 03; No → 08",
+      "tasks": [
+       {
+        "description": "Verify the guarantee or promissory note amount, issuer and expiry date",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "Guarantee amount ≥ advance amount; expiry after the expected recovery date",
+        "is_control": true,
+        "evidence_retained": "Copy of the guarantee attached to the certificate"
+       },
+       {
+        "description": "Notify the subcontract administrator when no valid guarantee is in place",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Review and approve the certificate",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Review and approve the advance payment certificate against the subcontract agreement.",
+      "data_in": "Verified guarantee",
+      "data_out": "Approved advance certificate",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Review the advance amount and percentage against the subcontract agreement",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "Advance = agreement advance percentage × agreement value"
+       },
+       {
+        "description": "Approve the certificate as per the DOA matrix",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor after 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Confirm the advance invoice in AP",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Confirm that the interface created the advance invoice in AP for the approved certificate.",
+      "data_in": "Approved advance certificate",
+      "data_out": "Subcontractor advance invoice",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Confirm the interface created the advance invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Verify the invoice amount and the advance distribution account",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction",
+        "validation_rules": "Distribution = subcontractor advance account"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the advance invoice in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "Subcontractor advance invoice",
+      "data_out": "Advance invoice submitted for approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the advance invoice and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the advance invoice for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Approve the advance invoice",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review the advance invoice, its matching and its attachments in the approval workflow, then approve it or reject it with the reason.",
+      "data_in": "Advance invoice submitted for approval",
+      "data_out": "Approved advance invoice",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: approval within the Delegation of Authority (DOA) limits",
+      "decision_point": "Invoice approved?",
+      "decision_exits": "Approved → 07; Rejected → 04",
+      "tasks": [
+       {
+        "description": "Review the advance invoice, the matched documents and the attachments",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "Approver within the DOA limit for the invoice amount",
+        "is_control": true,
+        "evidence_retained": "Approval history of the invoice in the workflow"
+       },
+       {
+        "description": "Approve the advance invoice, or reject it with the reason for correction",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "A rejection carries a comment"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger (subcontractor advance account).",
+      "data_in": "Approved advance invoice",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Journal posted to the correct liability and expense / asset accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": "end"
+     },
+     {
+      "name": "Subcontractor asked for a valid guarantee",
+      "role": "Accountant, AP and AR",
+      "type": "end-message",
+      "partner": "Subcontractor"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-097",
+   "order": 97,
+   "name": "Create the invoice for subcontractors",
+   "description": "Create the subcontractor invoice from the approved interim payment certificate (IPC), with the advance recovery and retention deductions, and account it so that the accrual is reversed and the payable, advance recovery and retention are recorded.",
+   "scope_exclusion": "In: IPC notification to the IPC invoice accounted in the GL. Out: payment of the invoice and the release of retention.",
+   "start_trigger": "Interim payment certificate (IPC) notification received",
+   "outcome": "IPC invoice approved and accounted; accrual reversed",
+   "previous": [
+    "ACM-FIN-13-094",
+    "ACM-FIN-13-095",
+    "PRO-SCM-15-040"
+   ],
+   "next": [
+    "ACM-FIN-13-086"
+   ],
+   "next_note": "Subcontractor payment run (Treasury)",
+   "entities": [
+    "ISB",
+    "PRD"
+   ],
+   "domains": [
+    "PMS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Onshore",
+   "policies": "Delegation of Authority (DOA) matrix; Subcontracting Policy and subcontract agreement terms; ZATCA VAT and e-invoicing regulations",
+   "frequency": "Monthly",
+   "volume": "~100 IPCs / month",
+   "scores": {
+    "business_impact": 4,
+    "financial_impact": 5,
+    "control_compliance": 5,
+    "frequency": 3,
+    "volume": 4,
+    "manual_effort": 4,
+    "system_enablement": 4,
+    "automation_potential": 4,
+    "data_quality": 3,
+    "integration_simplicity": 3
+   },
+   "measures": [
+    {
+     "kind": "KPI",
+     "name": "Working days from notification to accounting",
+     "target": "<= 5 working days",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Subcontract Management / Payables (notification and accounting dates)",
+     "frequency": "Monthly"
+    },
+    {
+     "kind": "SLA",
+     "name": "IPC invoice created and submitted",
+     "target": "within 3 working days of the notification",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-097-01",
+     "title": "Advance recovery or retention not deducted from the IPC",
+     "step": "T-ACM-FIN-13-097-02",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 5,
+     "control": "Deductions confirmed against the agreement before the IPC is approved",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "IPC notification received",
+    "outcome": "IPC invoice accounted",
+    "start_event": "message",
+    "start_partner": "Subcontractor",
+    "partners": [
+     "Subcontractor"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Register the IPC notification",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Register the notification of the interim payment certificate (IPC).",
+      "data_in": "IPC notification",
+      "data_out": "IPC with the subcontract agreement",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Retrieve the IPC notification from the worklist",
+        "system_screen": "Oracle Fusion > Notifications > Worklist",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Retrieve the subcontract agreement, the approved IPA and the deductions to date",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Review and approve the IPC",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Subcontract Management",
+      "description": "Review and approve the IPC, confirming the advance recovery and the retention deductions.",
+      "data_in": "IPC with the subcontract agreement",
+      "data_out": "Approved IPC",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: advance recovery and retention deducted as per the agreement",
+      "decision_point": "Amounts and deductions correct?",
+      "decision_exits": "Yes → 03; No → 07",
+      "tasks": [
+       {
+        "description": "Calculate the advance recovery and the retention for this IPC",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "validation_rules": "Recovery and retention percentages as per the agreement",
+        "is_control": true,
+        "evidence_retained": "Deduction calculation attached to the IPC"
+       },
+       {
+        "description": "Approve the IPC as per the DOA matrix",
+        "system_screen": "Oracle Fusion > Subcontract Management > Subcontract Agreements",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor after 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Confirm the IPC invoice in AP",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Confirm that the interface created the IPC invoice in AP with its deduction lines.",
+      "data_in": "Approved IPC",
+      "data_out": "IPC invoice",
+      "sla": "Same day",
+      "tasks": [
+       {
+        "description": "Confirm the interface created the IPC invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Verify the gross amount, advance recovery and retention lines",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction",
+        "validation_rules": "Net invoice = gross − advance recovery − retention"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the IPC invoice in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "IPC invoice",
+      "data_out": "IPC invoice submitted for approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the IPC invoice and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the IPC invoice for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Approve the IPC invoice",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review the IPC invoice, its matching and its attachments in the approval workflow, then approve it or reject it with the reason.",
+      "data_in": "IPC invoice submitted for approval",
+      "data_out": "Approved IPC invoice",
+      "sla": "≤ 2 working days",
+      "control_point": "Control: approval within the Delegation of Authority (DOA) limits",
+      "decision_point": "Invoice approved?",
+      "decision_exits": "Approved → 06; Rejected → 03",
+      "tasks": [
+       {
+        "description": "Review the IPC invoice, the matched documents and the attachments",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "Approver within the DOA limit for the invoice amount",
+        "is_control": true,
+        "evidence_retained": "Approval history of the invoice in the workflow"
+       },
+       {
+        "description": "Approve the IPC invoice, or reject it with the reason for correction",
+        "system_screen": "Oracle Fusion > Tools > Worklist (invoice approval)",
+        "frequency": "Per transaction",
+        "validation_rules": "A rejection carries a comment"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger (reverse the accrual, record the advance recovery and the retention).",
+      "data_in": "Approved IPC invoice",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Accrual reversed; advance recovery and retention on their accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": "end"
+     },
+     {
+      "name": "IPC returned to the subcontractor for correction",
+      "role": "Accountant, AP and AR",
+      "type": "end-message",
+      "partner": "Subcontractor"
+     }
+    ]
+   }
+  },
+  {
+   "parent": "ACM",
+   "sme": "Group Coordinator, AP and AR",
+   "owner": "Accounting Group Leader",
+   "job_family": "Finance",
+   "sub_job_family": "Accounting",
+   "systems": "Oracle Fusion",
+   "automation_level": "Partially Automated",
+   "status": "Active",
+   "code": "ACM-FIN-13-098",
+   "order": 98,
+   "name": "Create the credit memos for suppliers",
+   "description": "Record supplier credit notes (returned goods, price adjustments, earned discounts and other AP adjustments) as credit memos in Oracle Payables, matched to the original invoice, approved, accounted and closed with a zero payment. Process ID to be confirmed (TBD in the source register).",
+   "scope_exclusion": "In: receipt of the supplier credit note to the supplier debit balance closed. Out: recovery of a balance the supplier must refund.",
+   "start_trigger": "Supplier credit note received",
+   "outcome": "Credit memo accounted and the supplier debit balance closed",
+   "previous": [
+    "ACM-FIN-13-066"
+   ],
+   "previous_note": "Goods returned to the supplier, price adjustment or discount agreed",
+   "next_note": "Supplier balance reconciliation",
+   "entities": [
+    "HLD",
+    "ISB",
+    "EQP",
+    "PRD"
+   ],
+   "domains": [
+    "PMS",
+    "COS"
+   ],
+   "in_projects": true,
+   "delivery_location": "Offshore",
+   "policies": "Delegation of Authority (DOA) matrix; Procurement Policy; Finance Accounts Payable Policy; ZATCA VAT and e-invoicing regulations",
+   "frequency": "Weekly",
+   "volume": "~30 credit memos / month",
+   "scores": {
+    "business_impact": 3,
+    "financial_impact": 4,
+    "control_compliance": 4,
+    "frequency": 4,
+    "volume": 3,
+    "manual_effort": 3,
+    "system_enablement": 5,
+    "automation_potential": 4,
+    "data_quality": 4,
+    "integration_simplicity": 4
+   },
+   "measures": [
+    {
+     "kind": "SLA",
+     "name": "Credit memo created and submitted",
+     "target": "within 2 working days of receipt",
+     "unit": "working days",
+     "data_source": "Oracle Fusion Payables (invoice and approval dates)",
+     "frequency": "Per transaction"
+    }
+   ],
+   "risks": [
+    {
+     "risk_id": "R-13-098-01",
+     "title": "Credit not recovered or matched to the wrong invoice",
+     "step": "T-ACM-FIN-13-098-04",
+     "owner": "Accounting Group Leader",
+     "likelihood": 2,
+     "impact": 4,
+     "control": "Supervisor approves the credit memo against the original invoice and the credit note",
+     "control_type": "Preventive",
+     "status": "Mitigated"
+    }
+   ],
+   "spec": {
+    "trigger": "Supplier credit note received",
+    "outcome": "Debit balance closed",
+    "start_event": "message",
+    "start_partner": "Supplier",
+    "partners": [
+     "Supplier"
+    ],
+    "roles": [
+     {
+      "name": "Accountant, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     },
+     {
+      "name": "Supervisor, AP and AR",
+      "external": false,
+      "sub_job_family": "FIN-01"
+     }
+    ],
+    "activities": [
+     {
+      "name": "Receive and verify the credit note",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Receive the supplier credit note (returned goods, price adjustment, earned discount or other AP adjustment) and verify it against the related invoice.",
+      "data_in": "Supplier credit note",
+      "data_out": "Verified credit note",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Receive the credit note with the return or adjustment document",
+        "system_screen": "AP shared mailbox (Microsoft 365)",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Verify the credit note against the related invoice and the return or price agreement",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction",
+        "validation_rules": "Credit amount ≤ related invoice amount; reason documented"
+       }
+      ]
+     },
+     {
+      "name": "Create and match the credit memo",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create the credit memo in AP and match it to the invoice, the purchase order or the receipt (return).",
+      "data_in": "Verified credit note",
+      "data_out": "Created credit memo",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Enter the credit memo header with type Credit Memo and a negative amount",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice type = Credit Memo; amount negative"
+       },
+       {
+        "description": "Match the credit memo to the invoice, purchase order or receipt",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Attach the credit note and the supporting document",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Create Invoice",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Validate and submit for approval",
+      "role": "Accountant, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Validate the credit memo in Oracle Payables, clear any hold and initiate the approval workflow.",
+      "data_in": "Created credit memo",
+      "data_out": "Validated credit memo in approval",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Validate the credit memo and clear every validation hold",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Validate",
+        "frequency": "Per transaction",
+        "validation_rules": "Invoice status Validated; no open holds"
+       },
+       {
+        "description": "Submit the credit memo for approval through the approval workflow",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Approval > Initiate",
+        "frequency": "Per transaction",
+        "may_wait": true,
+        "escalation_rule": "Escalate to the AP and AR Supervisor when the approval is pending more than 2 working days"
+       }
+      ]
+     },
+     {
+      "name": "Review and approve the credit memo",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Review and approve the credit memo, or return it to the accountant for correction.",
+      "data_in": "Validated credit memo in approval",
+      "data_out": "Approved credit memo",
+      "sla": "≤ 1 working day",
+      "control_point": "Control: credit memo agrees with the credit note and the original invoice",
+      "decision_point": "Is the credit memo approved?",
+      "decision_exits": "Approved → 05; Returned → 02",
+      "tasks": [
+       {
+        "description": "Review the credit memo against the credit note and the original invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices",
+        "frequency": "Per transaction",
+        "is_control": true,
+        "evidence_retained": "Approval history on the credit memo"
+       },
+       {
+        "description": "Approve the credit memo or return it with comments",
+        "system_screen": "Oracle Fusion > Notifications > Worklist",
+        "frequency": "Per transaction"
+       }
+      ]
+     },
+     {
+      "name": "Create accounting and transfer to GL",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables / General Ledger",
+      "description": "Create the accounting of the approved invoice in final mode and transfer the journal entries to the General Ledger.",
+      "data_in": "Approved credit memo",
+      "data_out": "Journal entries posted in the GL",
+      "sla": "≤ 1 working day after approval",
+      "tasks": [
+       {
+        "description": "Create the final accounting of the approved invoice",
+        "system_screen": "Oracle Fusion > Payables > Invoices > Manage Invoices > Actions > Account in Final Mode",
+        "frequency": "Per transaction",
+        "validation_rules": "Accounting status Accounted; no accounting errors"
+       },
+       {
+        "description": "Transfer the journal entries to the General Ledger",
+        "system_screen": "Oracle Fusion > Scheduled Processes > Transfer Journal Entries to General Ledger",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Review the posted journal against the invoice distributions",
+        "system_screen": "Oracle Fusion > General Ledger > Journals > Manage Journals",
+        "frequency": "Per transaction",
+        "validation_rules": "Journal posted to the correct liability and expense / asset accounts",
+        "is_control": true,
+        "evidence_retained": "Journal batch reference recorded on the invoice"
+       }
+      ],
+      "next": ""
+     },
+     {
+      "name": "Create a zero payment to close the balance",
+      "role": "Supervisor, AP and AR",
+      "type": "user",
+      "system": "Oracle Fusion Payables",
+      "description": "Create a zero payment that offsets the credit memo against open invoices to close the supplier debit balance.",
+      "data_in": "Journal entries posted in the GL",
+      "data_out": "Supplier debit balance closed",
+      "sla": "≤ 1 working day",
+      "tasks": [
+       {
+        "description": "Select the credit memo and the open invoices to offset in one payment",
+        "system_screen": "Oracle Fusion > Payables > Payments > Create Payment",
+        "frequency": "Per transaction",
+        "validation_rules": "Payment amount = 0"
+       },
+       {
+        "description": "Record the zero-amount payment with the clearing payment method",
+        "system_screen": "Oracle Fusion > Payables > Payments > Create Payment",
+        "frequency": "Per transaction"
+       },
+       {
+        "description": "Confirm the supplier balance no longer shows the debit",
+        "system_screen": "Oracle Fusion > Payables / Receivables > Reports > Supplier and Customer Balance",
+        "frequency": "Per transaction"
+       }
+      ],
+      "next": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

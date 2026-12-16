@@ -1,0 +1,279 @@
+{
+ "PRO-SCM-15-028": {
+  "previous_note": "Category planning (outside the library)",
+  "next": [
+   "PRO-SCM-15-030"
+  ],
+  "sme": "Senior Buyer; Technical Engineering Lead",
+  "measures": [
+   {
+    "kind": "KPI",
+    "name": "RFx cycle time",
+    "target": "≤ 6 working days",
+    "unit": "days",
+    "data_source": "Oracle Fusion Sourcing (negotiation dates)",
+    "frequency": "Monthly"
+   },
+   {
+    "kind": "KPI",
+    "name": "Competitive bids received",
+    "target": "≥ 3 per RFx",
+    "unit": "bids",
+    "data_source": "Supplier Portal responses",
+    "frequency": "Monthly"
+   },
+   {
+    "kind": "SLA",
+    "name": "Technical evaluation turnaround",
+    "target": "≤ 3 working days",
+    "unit": "days",
+    "data_source": "TCS workflow log",
+    "frequency": "Per transaction"
+   }
+  ],
+  "activities": {
+   "T-028-01": {
+    "description": "Choose the sourcing approach from the category playbook and confirm volumes per sub-package.",
+    "data_in": "Approved sourcing need",
+    "data_out": "Confirmed sourcing approach",
+    "sla": "≤ 1 working day",
+    "tasks": [
+     [
+      "Review the sourcing need against the category playbook",
+      "Oracle Fusion > Purchase Requisitions",
+      ""
+     ],
+     [
+      "Record the sourcing approach and sub-package volumes",
+      "Oracle Fusion > Sourcing > Negotiation draft",
+      "Volume per sub-package must equal the requisition quantity"
+     ]
+    ]
+   },
+   "T-028-02": {
+    "description": "Build the RFx package with specifications, terms, scope and quantities.",
+    "data_in": "Confirmed sourcing approach",
+    "data_out": "RFx package",
+    "sla": "≤ 2 working days",
+    "tasks": [
+     [
+      "Attach specifications and commercial terms to the negotiation",
+      "Fusion Sourcing > Negotiation > Attachments",
+      "Specifications and terms both mandatory"
+     ],
+     [
+      "Enter scope lines and quantities",
+      "Fusion Sourcing > Negotiation > Lines",
+      ""
+     ]
+    ]
+   },
+   "T-028-03": {
+    "description": "Publish the RFx to at least three approved suppliers through the portal.",
+    "data_in": "RFx package",
+    "data_out": "Published RFx",
+    "sla": "Same day",
+    "tasks": [
+     [
+      "Select at least three approved suppliers",
+      "Fusion Sourcing > Negotiation > Suppliers",
+      "Only suppliers with status Approved"
+     ],
+     [
+      "Publish the negotiation to the Supplier Portal",
+      "Fusion Sourcing > Publish",
+      ""
+     ]
+    ]
+   },
+   "T-028-04S": {
+    "description": "Suppliers submit their quotations with lead times on the portal.",
+    "data_in": "Published RFx",
+    "data_out": "Supplier quotations",
+    "sla": "By RFx close date",
+    "tasks": [
+     [
+      "Submit the priced quotation with lead time",
+      "Supplier Portal > Negotiations > Respond",
+      "Lead time mandatory"
+     ]
+    ]
+   },
+   "T-028-04": {
+    "description": "Check every quotation is complete and capture lead times.",
+    "data_in": "Supplier quotations",
+    "data_out": "Validated quotations",
+    "sla": "≤ 1 working day",
+    "decision_point": "Are at least three compliant quotations received?",
+    "decision_exits": "Yes → technical evaluation; No → single-source justification",
+    "tasks": [
+     [
+      "Validate completeness of each quotation",
+      "Fusion Sourcing > Analyze responses",
+      "Every line priced; lead time present"
+     ],
+     [
+      "Capture lead time per supplier",
+      "Fusion Sourcing > Response lines",
+      ""
+     ]
+    ]
+   },
+   "T-028-SS": {
+    "description": "Justify and approve a single source when fewer than three compliant bids exist.",
+    "data_in": "Validated quotations",
+    "data_out": "Validated quotations",
+    "sla": "≤ 2 working days",
+    "control_point": "Control: single-source justification approved within DoA",
+    "tasks": [
+     [
+      "Prepare the single-source justification memo",
+      "Oracle Fusion > Sourcing > Attachments",
+      ""
+     ],
+     [
+      "Obtain approval of the justification within the delegation of authority",
+      "Oracle Fusion > Approvals",
+      "Approver level per DoA: Procurement",
+      "Approval history on the negotiation",
+      "Remind after 2 days; escalate to Head of Procurement after 4",
+      true,
+      true
+     ]
+    ]
+   },
+   "T-028-05": {
+    "description": "Score the technically compliant bids and issue the technical comparison sheet.",
+    "data_in": "Validated quotations",
+    "data_out": "Technical comparison sheet (TCS)",
+    "sla": "≤ 3 working days",
+    "tasks": [
+     [
+      "Enter technical scores for each bid",
+      "Fusion Sourcing > Scoring",
+      ""
+     ],
+     [
+      "Generate the technical comparison sheet",
+      "TCS template in Fusion",
+      ""
+     ]
+    ]
+   }
+  },
+  "outcome": "Technical comparison sheet (TCS) and recommended supplier",
+  "policies": "Delegation of Authority: Procurement; Saudi Government Tenders and Procurement Law (public projects)",
+  "entities": [
+   "HLD",
+   "ISB",
+   "EQP",
+   "PRD"
+  ],
+  "in_projects": true,
+  "automation_level": "Partially Automated",
+  "scope_exclusion": "In: approved sourcing need to the recommended supplier. Out: commercial negotiation and award (Negotiation and Awarding).",
+  "domains": [
+   "CSP",
+   "PMS"
+  ],
+  "delivery_location": "Onshore",
+  "frequency": "Event-Driven",
+  "volume": "~1,800 RFx events / year",
+  "scores": {
+   "business_impact": 4,
+   "financial_impact": 4,
+   "control_compliance": 4,
+   "frequency": 3,
+   "volume": 3,
+   "manual_effort": 4,
+   "system_enablement": 4,
+   "automation_potential": 3,
+   "data_quality": 3,
+   "integration_simplicity": 3
+  }
+ },
+ "PRO-SCM-15-030": {
+  "previous": [
+   "PRO-SCM-15-028"
+  ],
+  "next_note": "Process Supplier Invoice (Finance — not yet in the library)",
+  "sme": "Senior Buyer",
+  "measures": [
+   {
+    "kind": "KPI",
+    "name": "Requisition-to-PO cycle time",
+    "target": "≤ 3 working days",
+    "unit": "days",
+    "data_source": "Oracle Fusion Procurement (requisition and PO dates)",
+    "frequency": "Monthly"
+   },
+   {
+    "kind": "KPI",
+    "name": "On-time delivery",
+    "target": "≥ 92 %",
+    "unit": "%",
+    "data_source": "",
+    "frequency": "Monthly"
+   },
+   {
+    "kind": "SLA",
+    "name": "Supplier acknowledgement",
+    "target": "≤ 2 days after release",
+    "unit": "days",
+    "data_source": "Supplier Portal",
+    "frequency": "Per transaction"
+   }
+  ],
+  "activities": {
+   "T-030-01": {
+    "description": "Confirm the awarded or framework rate against the requisition.",
+    "data_in": "Approved requisition",
+    "data_out": "Confirmed award",
+    "control_point": "Control: rate matches the approved award"
+   },
+   "T-030-02": {
+    "description": "Release the purchase order automatically at the agreed rate.",
+    "data_in": "Confirmed award",
+    "data_out": "Released PO",
+    "control_point": "Control: PO released only at the agreed rate"
+   },
+   "T-030-07": {
+    "description": "The supplier acknowledges the committed delivery date.",
+    "data_in": "Released PO",
+    "data_out": "Acknowledged date",
+    "decision_point": "Acknowledged within 2 days?",
+    "decision_exits": ""
+   }
+  },
+  "outcome": "Delivered goods, matched invoice and closed purchase order",
+  "entities": [
+   "HLD",
+   "ISB",
+   "EQP",
+   "PRD"
+  ],
+  "in_projects": true,
+  "automation_level": "Partially Automated",
+  "scope_exclusion": "In: approved requisition to the closed purchase order. Out: supplier invoice processing (Accounts Payable).",
+  "domains": [
+   "CSP",
+   "PMS",
+   "COS"
+  ],
+  "delivery_location": "Offshore",
+  "frequency": "Daily",
+  "volume": "~25 purchase orders / day",
+  "scores": {
+   "business_impact": 5,
+   "financial_impact": 5,
+   "control_compliance": 4,
+   "frequency": 5,
+   "volume": 4,
+   "manual_effort": 4,
+   "system_enablement": 4,
+   "automation_potential": 4,
+   "data_quality": 3,
+   "integration_simplicity": 3
+  }
+ }
+}

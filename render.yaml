@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Render Blueprint — Ayn · X-Core BPMN Platform (X-Core Process Hub v3.9.1, native runtimes, no Docker)
+# https://render.com/docs/blueprint-spec
+#
+# Creates:
+#   • ayn-xcore-bpmn-db         Render Postgres 16 — private network only
+#   • ayn-xcore-bpmn-platform   Render native Python web service. Its build also compiles the React app
+#                               (Node is preinstalled in Render's native runtimes), and Django serves the API
+#                               and the app from the same HTTPS address — so the secure session cookie and
+#                               CSRF protection work without cross-site settings.
+#                               Public address: https://ayn-xcore-bpmn-platform.onrender.com
+#
+# Deploy: push this repository to GitHub / GitLab / Bitbucket → Render Dashboard → New → Blueprint →
+# choose the repository (Blueprint path: render.yaml) → fill the two prompted secrets → Deploy Blueprint.
+#
+# Plans: the defaults below are the smallest paid instances (always on, no expiry). For a short trial,
+# set both `plan:` values to `free` — free web services sleep when idle and free databases expire after 30 days.
+
+databases:
+  - name: ayn-xcore-bpmn-db
+    plan: basic-256mb              # 0.1 CPU · 256 MB · 100 connections
+    region: frankfurt              # closest Render region to Riyadh; cannot be changed later
+    databaseName: xcore
+    user: xcore
+    postgresMajorVersion: "16"
+    ipAllowList: []                # private network only — not reachable from the internet
+
+services:
+  - type: web
+    name: ayn-xcore-bpmn-platform  # also the onrender.com sub-domain
+    runtime: python
+    plan: starter                  # 0.5 CPU · 512 MB, always on
+    region: frankfurt              # same region as the database (private network)
+    buildCommand: ./render-build.sh
+    startCommand: ./render-start.sh
+    healthCheckPath: /api/v1/health/
+    autoDeploy: true               # redeploy on every push to the branch …
+    buildFilter:                   # … that changes the application (not the docs)
+      paths:
+        - backend/**
+        - frontend/**
+        - render.yaml
+        - render-build.sh
+        - render-start.sh
+      ignoredPaths:
+        - "**/*.md"
+        - docs/**
+        - backend/tests/**
+        - frontend/**/*.test.ts
+        - frontend/**/*.test.tsx
+    envVars:
+      # ---- runtime versions
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: NODE_VERSION
+        value: 22.12.0
+      # ---- database & secrets
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ayn-xcore-bpmn-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true        # random 256-bit value, created once
+      # ---- Django
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: XCORE_SPA_DIR         # the built React app, relative to backend/
+        value: ../frontend/dist
+      # Render adds RENDER_EXTERNAL_HOSTNAME (ayn-xcore-bpmn-platform.onrender.com) automatically; it is appended
+      # to ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS. For a custom domain add it to both, e.g.
+      #   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,xcore.al-ayuni.com
+      #   DJANGO_CSRF_TRUSTED_ORIGINS=https://xcore.al-ayuni.com
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost,127.0.0.1
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: ""
+      - key: DJANGO_SECURE_COOKIES
+        value: "true"
+      - key: DJANGO_HSTS_SECONDS
+        value: "31536000"
+      - key: DJANGO_SSL_REDIRECT       # Render already redirects http → https at its edge
+        value: "false"
+      - key: DJANGO_ADMIN_URL
+        value: manage-xcore/
+      - key: POSTGRES_SSLMODE          # private network inside Render
+        value: prefer
+      - key: WEB_CONCURRENCY           # gunicorn workers (× 2 threads); 2 suits 512 MB
+        value: "2"
+      - key: XCORE_PROXY_COUNT         # one proxy (Render's edge) in front of the app: real client IPs in the audit
+        value: "1"
+      - key: LOG_LEVEL
+        value: INFO
+      # ---- first-run data and accounts
+      - key: XCORE_LOAD_DEMO           # loads the prototype library once (skipped when data exists); "false" in production
+        value: "true"
+      - key: XCORE_ADMIN_USERNAME
+        value: admin
+      - key: XCORE_ADMIN_PASSWORD      # prompted on first deploy: 12+ characters, not common, not all digits
+        sync: false
+      - key: XCORE_DEMO_PASSWORD       # prompted: the password of the demo sign-ins; leave empty in production
+        sync: false
