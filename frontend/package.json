@@ -18,7 +18,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/space-grotesk": "^5.2.10",
     "@tanstack/react-query": "5.62.0",
     "bpmn-js": "17.11.1",
