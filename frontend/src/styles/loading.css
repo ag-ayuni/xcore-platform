@@ -1,0 +1,569 @@
+/* Waiting: outlines, spinners, progress. The look of the opening screen is in index.html. */
+
+/* a short wait shows nothing; what moves is moved by the graphics card, so it goes on while the page works */
+.loading {
+  position: relative;
+  animation: wait-in 0.25s ease-out 0.16s backwards;
+}
+.loading.is-on {
+  animation: none;
+}
+@keyframes wait-in {
+  from {
+    opacity: 0;
+  }
+}
+.loading__shape {
+  --bone: color-mix(in srgb, var(--text) 9%, var(--surface));
+  display: grid;
+  gap: 14px;
+}
+.loading__shape .stats,
+.loading__shape .work-strip {
+  margin: 0;
+}
+.bone {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bone);
+}
+.bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 65%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: shine 1.5s ease-in-out infinite;
+}
+@keyframes shine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.sk-head,
+.sk-lines,
+.sk-list,
+.sk-tree,
+.sk-hero {
+  display: grid;
+  gap: 12px;
+}
+.sk-lines {
+  padding: 6px 0;
+}
+.sk-stat {
+  display: grid;
+  gap: 12px;
+}
+.sk-row {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(calc(var(--cols) - 1), 1fr);
+  gap: 18px;
+  align-items: center;
+  height: 46px;
+  padding: 0 16px;
+  border-top: 1px solid var(--border);
+}
+.sk-row--head {
+  height: 38px;
+  border-top: 0;
+  background: var(--surface-2);
+}
+.sk-item,
+.sk-tree__row,
+.sk-hero__row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.sk-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sk-item > div,
+.sk-hero__row > div,
+.sk-grow {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+.sk-tree__row {
+  height: 28px;
+}
+.sk-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sk-tabs {
+  gap: 26px;
+  padding: 6px 4px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sk-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.sk-form > div {
+  display: grid;
+  gap: 8px;
+}
+.sk-form__label {
+  max-width: 180px;
+}
+.sk-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5%;
+  height: 170px;
+  margin-top: 16px;
+  border-bottom: 2px solid var(--border);
+}
+.sk-bars .bone {
+  flex: 1;
+  border-radius: 6px 6px 0 0;
+}
+.sk-canvas {
+  display: grid;
+  place-items: center;
+  height: max(420px, calc(100vh - 340px));
+}
+.sk-org {
+  display: grid;
+  justify-items: center;
+  width: min(900px, 88%);
+}
+.sk-org__line {
+  width: 76%;
+  height: 26px;
+  margin-top: 16px;
+  border: 2px solid var(--bone);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+.sk-org__row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  width: 100%;
+}
+.sk-org__row > div {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+}
+.loading--model .loading__shape {
+  height: 100%;
+  min-height: 240px;
+}
+.sk-model {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  width: 88%;
+  height: min(420px, 72%);
+  min-height: 210px;
+  margin: auto;
+  border: 2px solid var(--bone);
+  border-left-width: 26px;
+  border-radius: 6px;
+}
+.sk-model__lane {
+  position: relative;
+}
+.sk-model__lane + .sk-model__lane {
+  border-top: 2px solid var(--bone);
+}
+.sk-model__lane .bone {
+  position: absolute;
+  top: 24%;
+  width: 13%;
+  height: 52%;
+  border-radius: 9px;
+}
+
+/* the ring: a small wait, a busy button, the step that goes on */
+.ring {
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid color-mix(in srgb, currentcolor 22%, transparent);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.spinner .ring,
+.loading__chip .ring,
+.job .ring {
+  color: var(--accent);
+}
+.ring--big {
+  width: 34px;
+  height: 34px;
+  border-width: 4px;
+}
+.spinner {
+  gap: 10px;
+  animation: wait-in 0.25s ease-out 0.16s backwards;
+}
+.spinner small {
+  display: block;
+  font-size: 12px;
+}
+.loading__chip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgb(4 10 20 / 16%);
+  transform: translate(-50%, -50%);
+}
+/* a drawing may reach below the window: the label stays in the part that is seen first */
+.loading--model .loading__chip {
+  top: min(50%, 120px);
+}
+.loading--organization .loading__chip {
+  top: 60%;
+}
+.long-wait {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--info) 30%, var(--border));
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  animation: wait-in 0.3s ease-out;
+}
+.long-wait > svg {
+  flex: none;
+  color: var(--info);
+}
+
+/* over something that stays: a model or a chart that is being drawn */
+.drawing {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  background: color-mix(in srgb, #fbfcfe 92%, transparent);
+  animation: wait-in 0.2s ease-out 0.16s backwards;
+}
+.drawing > .loading {
+  height: 100%;
+  animation: none;
+}
+.drawing .loading__shape {
+  --bone: #e3e9f1; /* the drawing area is light in every theme */
+}
+.drawing .bone::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+}
+.org-canvas .drawing {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.org-canvas .loading__chip {
+  position: static;
+  transform: none;
+}
+
+/* a figure that is not known yet: never a wrong zero */
+.stat .bone {
+  --bone: color-mix(in srgb, var(--text) 9%, var(--surface));
+}
+.stat__value .bone {
+  width: 58px;
+  height: 0.8em;
+  margin: 0.15em 0;
+  border-radius: 7px;
+}
+
+/* old content while the new is on its way */
+.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.2s;
+}
+
+.topbar {
+  position: relative;
+}
+.activity-bar {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.activity-bar::before,
+.activity-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.activity-bar::before {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.activity-bar::after {
+  background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
+  transform: translateX(-100%);
+}
+.activity-bar.is-on::before,
+.activity-bar.is-on::after {
+  opacity: 1;
+  transition-delay: 0.35s;
+}
+.activity-bar.is-on::after {
+  animation: pass 1.3s ease-in-out infinite;
+}
+@keyframes pass {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* a button at work keeps its colour: the ring takes the place of its icon */
+:is(.btn, .icon-btn)[aria-busy='true'] {
+  opacity: 0.85;
+  cursor: progress;
+}
+:is(.btn, .icon-btn)[aria-busy='true'] > svg {
+  display: none;
+}
+:is(.btn, .icon-btn)[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentcolor 28%, transparent);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.bar {
+  position: relative;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.bar > i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transform-origin: left;
+  transition: transform 0.35s ease-out;
+}
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 45%), transparent);
+  transform: translateX(-100%);
+  animation: shine 1.6s ease-in-out infinite;
+}
+[data-theme='dark'] .bar > i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, var(--surface)), var(--accent));
+}
+.bar--open > i {
+  right: 65%;
+  animation: pass-open 1.4s ease-in-out infinite;
+}
+@keyframes pass-open {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+.job {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  color: var(--text);
+  animation: wait-in 0.2s ease-out;
+}
+.modal__body .job {
+  margin: 12px 0;
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.backup-actions > .card {
+  margin: 0;
+}
+.job__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.job__head > div {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.job__head strong {
+  font-size: 15px;
+}
+.job time,
+.job__percent,
+.job__steps small {
+  font-variant-numeric: tabular-nums;
+}
+.job__percent {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.job__steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.job__steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.job__steps li.is-now {
+  color: var(--text);
+  font-weight: 600;
+}
+.job__steps li.is-done {
+  color: var(--text);
+}
+.job__steps small {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.job__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+}
+.is-now > .job__mark {
+  border-color: transparent;
+}
+.is-now > .job__mark .ring {
+  width: 20px;
+  height: 20px;
+}
+.is-done > .job__mark {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--surface);
+}
+.job__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notice--work {
+  --tone: var(--accent);
+}
+.notice--work .bar {
+  height: 5px;
+  margin-top: 9px;
+}
+.notice--work .ring {
+  width: 20px;
+  height: 20px;
+  color: var(--tone);
+}
+.alert--error .btn {
+  margin-left: auto;
+}
+
+/* the header in a narrow window: whole logo, whole buttons */
+.brand__logo-wrap {
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .topbar__user > .small {
+    display: none;
+  }
+}
+
+/* no movement wanted: the ring breathes instead, so that waiting still looks like waiting */
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  :is(.btn, .icon-btn)[aria-busy='true']::before {
+    animation: breathe 2s ease-in-out infinite !important;
+  }
+  .bone::after,
+  .bar::after {
+    display: none;
+  }
+  .bar--open > i {
+    right: 0;
+    opacity: 0.5;
+  }
+  .activity-bar::after {
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media print {
+  .activity-bar,
+  .long-wait {
+    display: none;
+  }
+}
