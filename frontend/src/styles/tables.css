@@ -1,0 +1,124 @@
+/* lists in columns: heads that sort, borders that move */
+.dt {
+  overflow-x: auto;
+}
+.dt th {
+  position: relative;
+}
+.dt__sort {
+  display: inline;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* the sign stands in the padding of the cell, so no column gets wider by it */
+.dt__sort svg {
+  margin: 0 -13px -1px 2px;
+  opacity: 0.35;
+}
+.dt__sort:hover {
+  color: var(--text);
+}
+.dt__sort:hover svg {
+  opacity: 0.8;
+}
+.dt__sort.is-on {
+  color: var(--accent);
+}
+.dt__sort.is-on svg {
+  opacity: 1;
+}
+.dt__grip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.dt__grip::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  right: 0;
+  bottom: 25%;
+  width: 1px;
+  background: var(--border);
+}
+.dt__grip:hover::after,
+.dt__grip:active::after {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+/* with widths of its own: what does not fit goes to the next line, or ends with … */
+.dt > table.is-fixed {
+  table-layout: fixed;
+}
+.dt > table.is-fixed > thead > tr > th,
+.dt > table.is-fixed > tbody > tr > td {
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt > table.is-fixed > tbody > tr > td {
+  overflow-wrap: anywhere;
+}
+.dt > table.is-fixed .index-table__name,
+.dt > table.is-fixed .cov-meter {
+  min-width: 0;
+}
+.dt__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 6px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dt__note button {
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dt__note button:hover {
+  text-decoration: underline;
+}
+.sort-by {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.sort-by .field {
+  min-width: 0;
+  white-space: nowrap;
+}
+.card__head .sort-by {
+  margin-left: auto;
+}
+@media print {
+  .dt {
+    overflow: visible;
+  }
+  .dt__note,
+  .dt__grip,
+  .dt__sort svg {
+    display: none;
+  }
+}

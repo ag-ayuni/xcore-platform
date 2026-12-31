@@ -1,0 +1,218 @@
+{
+ "SYNC": "03 Nov 2026 02:00",
+ "BU": [
+  {
+   "code": "EQP",
+   "name": "Equipment BU"
+  },
+  {
+   "code": "ISB",
+   "name": "Infrastructure BU"
+  },
+  {
+   "code": "HLD",
+   "name": "HQ"
+  },
+  {
+   "code": "PRD",
+   "name": "Production BU"
+  }
+ ],
+ "families": [],
+ "subFamilies": [],
+ "jobs": [
+  {
+   "code": "PRC-BUY-08",
+   "title": "Buyer",
+   "grade": 8,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "PRC-SBY-10",
+   "title": "Senior Buyer",
+   "grade": 10,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "PRC-OFF-07",
+   "title": "Procurement Officer",
+   "grade": 7,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "PRC-MGR-13",
+   "title": "Procurement Manager",
+   "grade": 13,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "PRC-CAT-11",
+   "title": "Category Specialist",
+   "grade": 11,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "PRC-SRM-12",
+   "title": "Sourcing Manager",
+   "grade": 12,
+   "sjf": "SCM-01"
+  },
+  {
+   "code": "SCL-WHS-06",
+   "title": "Storekeeper",
+   "grade": 6,
+   "sjf": "SCM-03"
+  },
+  {
+   "code": "FIN-APA-07",
+   "title": "AP Accountant",
+   "grade": 7,
+   "sjf": "FIN-01"
+  },
+  {
+   "code": "PMC-PCE-09",
+   "title": "Project Controls Engineer",
+   "grade": 9,
+   "sjf": "PCT-02"
+  },
+  {
+   "code": "ENG-TEV-10",
+   "title": "Technical Evaluator",
+   "grade": 10,
+   "sjf": "TEN-01"
+  },
+  {
+   "code": "CCL-CCO-09",
+   "title": "Cost Controller",
+   "grade": 9,
+   "sjf": "PCT-01"
+  },
+  {
+   "code": "FIN-ACC-07",
+   "title": "Accountant, AP and AR",
+   "grade": 7,
+   "sjf": "FIN-01"
+  },
+  {
+   "code": "FIN-SUP-10",
+   "title": "Supervisor, AP and AR",
+   "grade": 10,
+   "sjf": "FIN-01"
+  }
+ ],
+ "positions": [
+  {
+   "id": "POS-EQP-BUY-001",
+   "job": "PRC-BUY-08",
+   "bu": "EQP"
+  },
+  {
+   "id": "POS-ISB-BUY-001",
+   "job": "PRC-BUY-08",
+   "bu": "ISB"
+  },
+  {
+   "id": "POS-HLD-SBY-001",
+   "job": "PRC-SBY-10",
+   "bu": "HLD"
+  },
+  {
+   "id": "POS-ISB-OFF-001",
+   "job": "PRC-OFF-07",
+   "bu": "ISB"
+  },
+  {
+   "id": "POS-HLD-MGR-001",
+   "job": "PRC-MGR-13",
+   "bu": "HLD"
+  },
+  {
+   "id": "POS-ISB-CAT-001",
+   "job": "PRC-CAT-11",
+   "bu": "ISB"
+  },
+  {
+   "id": "POS-EQP-WHS-001",
+   "job": "SCL-WHS-06",
+   "bu": "EQP"
+  },
+  {
+   "id": "POS-HLD-APA-001",
+   "job": "FIN-APA-07",
+   "bu": "HLD"
+  },
+  {
+   "id": "POS-PRD-TEV-001",
+   "job": "ENG-TEV-10",
+   "bu": "PRD"
+  },
+  {
+   "id": "POS-ISB-PCE-001",
+   "job": "PMC-PCE-09",
+   "bu": "ISB"
+  }
+ ],
+ "employees": [
+  {
+   "id": "E-10241",
+   "position": "POS-EQP-BUY-001",
+   "since": "2021-03-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10257",
+   "position": "POS-ISB-BUY-001",
+   "since": "2019-09-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10263",
+   "position": "POS-HLD-SBY-001",
+   "since": "2018-01-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10278",
+   "position": "POS-ISB-OFF-001",
+   "since": "2023-05-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10285",
+   "position": "POS-HLD-MGR-001",
+   "since": "2016-11-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10292",
+   "position": "POS-ISB-CAT-001",
+   "since": "2020-07-01",
+   "sjf": "SCM-01"
+  },
+  {
+   "id": "E-10304",
+   "position": "POS-EQP-WHS-001",
+   "since": "2022-02-01",
+   "sjf": "SCM-03"
+  },
+  {
+   "id": "E-10311",
+   "position": "POS-HLD-APA-001",
+   "since": "2017-04-01",
+   "sjf": "FIN-01"
+  },
+  {
+   "id": "E-10326",
+   "position": "POS-PRD-TEV-001",
+   "since": "2021-10-01",
+   "sjf": "TEN-01"
+  },
+  {
+   "id": "E-10333",
+   "position": "POS-ISB-PCE-001",
+   "since": "2019-06-01",
+   "sjf": "PCT-02"
+  }
+ ],
+ "note": "Job families and sub job families come from the Reference sheet (fixtures/reference/process_index.json)."
+}

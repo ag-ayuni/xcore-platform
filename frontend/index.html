@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Business Process Hub — Business Process Index &amp; Governance" />
+    <link rel="icon" type="image/svg+xml" href="/hub-mark.svg" />
+    <title>Business Process Hub</title>
+    <script src="/theme.js"></script>
+    <!-- the opening screen: here before any other file, and the same as <Splash> in components/Loading.tsx -->
+    <style>
+      .splash {
+        --ink: #0f1f33;
+        --soft: #5b6b80;
+        --line: #0e7490;
+        --ground: #f4f6fa;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 12px;
+        background: var(--ground);
+        color: var(--soft);
+        font:
+          14px Inter,
+          system-ui,
+          'Segoe UI',
+          sans-serif;
+      }
+      [data-theme='desert'] .splash {
+        --ink: #2e2414;
+        --soft: #7a6a4f;
+        --line: #b7791f;
+        --ground: #f7f1e6;
+      }
+      [data-theme='azure'] .splash {
+        --ground: #eef6fd;
+      }
+      [data-theme='dark'] .splash {
+        --ink: #e6edf7;
+        --soft: #93a3bb;
+        --line: #22d3ee;
+        --ground: #0b1220;
+      }
+      .splash strong {
+        color: var(--ink);
+        font-size: 21px;
+        font-weight: 700;
+      }
+      .splash__bar {
+        position: relative;
+        overflow: hidden;
+        width: 200px;
+        height: 4px;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--line) 20%, transparent);
+      }
+      .splash__bar i {
+        position: absolute;
+        inset: 0 60% 0 0;
+        border-radius: inherit;
+        background: var(--line);
+        animation: splash-pass 1.3s ease-in-out infinite;
+      }
+      .splash small {
+        position: absolute;
+        bottom: 12%;
+        font-size: 13px;
+        opacity: 0;
+        animation: splash-late 0.4s 12s forwards;
+      }
+      @keyframes splash-pass {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(260%);
+        }
+      }
+      @keyframes splash-late {
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="splash" role="status">
+        <img src="/hub-mark.svg" alt="" width="72" height="72" />
+        <strong>Business Process Hub</strong>
+        <span class="splash__bar" aria-hidden="true"><i></i></span>
+        <span>Opening…</span>
+        <small>Still opening. Check your connection, or reload the page.</small>
+      </div>
+    </div>
+    <noscript>The Business Process Hub needs JavaScript. Switch it on in your browser and reload the page.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

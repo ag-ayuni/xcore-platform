@@ -1,0 +1,544 @@
+/* ------------------------------------------------------------------ data quality: percentages and charts
+   The three grades are states, always shown with their name or number, never by colour alone. */
+:root {
+  --q-ok: #0f8a5f;
+  --q-warn: #e0a21b;
+  --q-bad: #c2343a;
+}
+[data-theme='dark'] {
+  --q-ok: #2f9e73;
+  --q-warn: #c8931f;
+  --q-bad: #d9525c;
+}
+.dq-hero,
+.dq-ring,
+.dq-split,
+.dq-areabars,
+.dq-chart,
+.dq-groups,
+.dq-parts,
+.dq-areas {
+  --q: var(--off);
+}
+:is(.dq-hero, .dq-ring, .dq-split, .dq-areabars, .dq-chart, .dq-groups, .dq-parts, .dq-areas) .is-ok,
+.dq-ring.is-ok {
+  --q: var(--q-ok);
+}
+:is(.dq-hero, .dq-ring, .dq-split, .dq-areabars, .dq-chart, .dq-groups, .dq-parts, .dq-areas) .is-warn,
+.dq-ring.is-warn {
+  --q: var(--q-warn);
+}
+:is(.dq-hero, .dq-ring, .dq-split, .dq-areabars, .dq-chart, .dq-groups, .dq-parts, .dq-areas) .is-bad,
+.dq-ring.is-bad {
+  --q: var(--q-bad);
+}
+.dq-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dq-hero .card {
+  margin: 0;
+}
+.dq-hero__main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  align-items: center;
+}
+.dq-stats {
+  margin: 0 0 16px;
+}
+.dq-ring {
+  display: flex;
+  flex: 1 1 280px;
+  gap: 18px;
+  align-items: center;
+}
+.dq-ring > svg {
+  flex: none;
+  width: 136px;
+  height: 136px;
+}
+.dq-ring > svg circle {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 11;
+}
+.dq-ring > svg circle + circle {
+  stroke: var(--q);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+.dq-ring text {
+  fill: var(--text);
+  font-size: 23px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.dq-ring .dq-ring__small {
+  fill: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.dq-ring p {
+  margin: 6px 0 0;
+}
+.dq-grade {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+.dq-grade svg {
+  color: var(--q);
+}
+.dq-split {
+  flex: 1 1 240px;
+}
+.dq-split__bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 10px;
+}
+.dq-split__bar i {
+  min-width: 4px;
+  background: var(--q);
+}
+.dq-split__bar i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.dq-split__bar i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.dq-split__bar i:only-child {
+  border-radius: 4px;
+}
+.dq-split ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dq-split li > * {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+}
+.dq-split li > button {
+  cursor: pointer;
+}
+.dq-split li > button:hover {
+  background: var(--surface-2);
+}
+.dq-split li strong {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dq-split li small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.dq-split li i,
+.dq-legend i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--q);
+}
+.dq-bar {
+  display: block;
+  position: relative;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--off) 16%, transparent);
+}
+.dq-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 0 4px 4px 0;
+  background: var(--q);
+}
+.dq-areabars h3 {
+  margin: 0 0 10px;
+}
+.dq-areabars ul {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dq-areabars li {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 58px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.dq-areabars strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ranking */
+.dq-chart {
+  margin-bottom: 16px;
+}
+.dq-chart .card__head {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-start;
+}
+.dq-chart .card__head p,
+.dq-groups .card__head p {
+  margin: 3px 0 0;
+}
+.dq-chart__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-left: auto;
+}
+.dq-show {
+  width: fit-content;
+  margin-bottom: 10px;
+}
+.dq-rank {
+  --cols: 30px minmax(150px, 300px) minmax(0, 1fr) 62px 46px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dq-rank a {
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--cols);
+  gap: 12px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+.dq-rank a:hover,
+.dq-rank a:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+.dq-rank a:focus-visible {
+  box-shadow: var(--ring);
+}
+.dq-rank__n {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dq-rank__name {
+  padding: 5px 0;
+  line-height: 1.25;
+}
+.dq-rank__name strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.dq-rank__name small,
+.dq-rank__gap {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.dq-rank__track {
+  display: block;
+  position: relative;
+  align-self: stretch;
+  align-content: center;
+}
+.dq-rank__track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--total) * 100%);
+  border-left: 1.5px dashed var(--text);
+  opacity: 0.55;
+}
+.dq-rank .dq-bar {
+  height: 14px;
+}
+.dq-rank__value,
+.dq-rank__gap {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dq-rank .is-best .dq-rank__n {
+  color: var(--gold);
+}
+.dq-rank .is-best .dq-rank__name strong,
+.dq-rank .is-best .dq-rank__value {
+  font-weight: 800;
+}
+.dq-tip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.dq-rank a:hover .dq-tip,
+.dq-rank a:focus-visible .dq-tip {
+  opacity: 1;
+  visibility: visible;
+}
+.dq-rank__axis {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 12px;
+  padding: 2px 8px 0;
+}
+.dq-rank__axis > span {
+  position: relative;
+  grid-column: 3;
+  height: 22px;
+  border-top: 1px solid var(--border);
+}
+.dq-rank__axis i {
+  position: absolute;
+  top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  transform: translateX(-50%);
+}
+.dq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+.dq-legend span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.dq-legend small {
+  color: var(--muted);
+}
+.dq-legend .dq-legend__line {
+  width: 0;
+  height: 14px;
+  border-left: 1.5px dashed var(--text);
+  border-radius: 0;
+  background: none;
+}
+
+/* table of percentages */
+.dq-groups {
+  margin-bottom: 16px;
+}
+.dq-groups .card__head {
+  padding: 16px 18px 12px;
+  margin: 0;
+}
+.dq-groups tbody td {
+  vertical-align: middle;
+}
+.dq-groups :is(th, td) {
+  padding-inline: 8px;
+}
+.dq-groups :is(th, td):first-child {
+  padding-left: 14px;
+}
+.dq-groups th {
+  letter-spacing: 0.01em;
+}
+.dq-groups a {
+  color: var(--text);
+  text-decoration: none;
+}
+.dq-groups a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.dq-groups__name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dq-groups td:first-child {
+  min-width: 210px;
+}
+.dq-groups__sub td {
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.dq-groups__sub td:first-child {
+  padding-left: 52px;
+}
+.dq-cell {
+  display: inline-block;
+  min-width: 60px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--q) 15%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dq-cell.is-warn {
+  background: color-mix(in srgb, var(--q) 26%, var(--surface));
+}
+.dq-cell.is-bad {
+  background: color-mix(in srgb, var(--q) 24%, var(--surface));
+  font-weight: 700;
+}
+.dq-cell.is-strong {
+  box-shadow: inset 3px 0 0 var(--q);
+  font-weight: 700;
+}
+.dq-areas h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* do the parts fit together? */
+.dq-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dq-part {
+  --q: var(--off);
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--q);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.dq-parts .dq-part.is-ok {
+  --q: var(--q-ok);
+}
+.dq-parts .dq-part.is-warn {
+  --q: var(--q-warn);
+}
+.dq-parts .dq-part.is-bad {
+  --q: var(--q-bad);
+}
+.dq-part > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dq-part strong {
+  font-size: 20px;
+}
+.dq-lines {
+  margin-bottom: 16px;
+}
+.dq-lines h3 {
+  margin: 0;
+  padding: 14px 18px 10px;
+}
+.dq-lines > p {
+  margin: 0;
+  padding: 0 18px 12px;
+}
+.dq-lines__label {
+  min-width: 84px;
+  max-width: 220px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.dq-lines .is-check td {
+  background: color-mix(in srgb, var(--q-bad) 7%, var(--surface));
+}
+.dq-lines td:nth-child(4) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dq-share {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-right: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--off) 20%, transparent);
+  vertical-align: middle;
+}
+.dq-share i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+@media (max-width: 1000px) {
+  .dq-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .dq-rank {
+    --cols: 24px minmax(0, 1fr) 58px;
+  }
+  .dq-rank__track {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    padding: 3px 0 8px;
+  }
+  .dq-rank__gap,
+  .dq-rank__axis {
+    display: none;
+  }
+}
+.dq-chart .seg__btn.is-on {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+/* the diagram editor takes the keyboard when it is clicked: a quiet line shows it */
+.bpmn-canvas--edit:focus {
+  outline: none;
+}
+.bpmn-canvas--edit:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -2px;
+}

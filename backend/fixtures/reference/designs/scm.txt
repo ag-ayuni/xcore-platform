@@ -1,0 +1,1847 @@
+# Supply Chain Management (SCM): enhanced To-Be models of the Process Data Bank v1.5, functions 15-001 to 15-082.
+#
+# ## CODE
+# in: start event (prefix "message:", "timer:" or "conditional:")      out: end event
+# N. Activity name | role | type | steps of the TO-BE list | output | system or partner
+#    - task (performed by the role of the activity)      - @Role: task (performed by another role)
+#    ? Question? | answer: step | answer: step            > step that follows      ! control
+# role "=" is the sub-job family of the process, "DoA" the approver of the Delegation of Authority matrix.
+# type: u user, s send, r receive, m manual, y system, b business rule. "+" instead of steps: proposed, not on the list.
+
+## PTP-SCM-15-001
+in: message: Approved plans and VBOQ available
+out: Procurement plan and log agreed and up to date
+1. Receive the approved plans and quantities | = | r | 1 | Approved plans, schedules and VBOQ |
+   - Receive the approved plans and schedules
+   - Check that the quantities are extracted as VBOQ
+2. Generate the procurement package lines | = | u | 2,10 | Package lines with package type |
+   - Generate each package line from the VBOQ material codes
+   - Select the package type of each line from the master library
+   - Create the package type when the library does not have it
+3. Assess the market per package | = | u | 3 | Market view per package |
+   - Identify the available suppliers
+   - Collect indicated prices
+   - Confirm realistic lead times
+4. Schedule the supply dates | = | u | 4 | Expected supply dates |
+   - Define the expected supply date of each package
+   - Schedule backwards from the wave the package serves
+   ? Does the market lead time fit the schedule? | Yes: 6 | No: 5
+5. Return the package to Planning and Construction | = | s | 5 | Package with lead time conflict |
+   - Send the package whose market lead time does not fit, before the plan is fixed
+   - @Planning and Construction: Review the dates of the package and confirm new ones
+   > 4
+6. Issue the procurement plan and log | = | u | 6,9 | Procurement plan and log |
+   - Confirm the dates with all parties
+   - Identify long-lead and critical-path packages in the log
+   - Register the agreed lead times in the plan and log
+7. Track progress against the agreed dates | = | u | 7,11 | Slippage report |
+   - Maintain the package plan against the actual package instance and its sub-package allocation
+   - Report slippage with its schedule impact
+8. Review the log with Planning and Construction | = | u | 8 | Updated plan and log |
+   - Review the log every month
+   - @Planning and Construction: Confirm changes to dates and packages
+   - Update the log
+
+## PTP-SCM-15-002
+in: timer: Reporting cycle
+out: Package quantity reconciled to the parent quantity
+1. Update the status of the package quantity | = | u | 1 | Quantity status |
+   - Record the quantity allocated and out to tender
+   - Record the quantity awarded and self-performed
+   - Identify the quantity still unallocated
+2. Track the material flow of the package | = | u | 2 | Delivered, stored, issued and consumed quantities |
+   - Record what has been delivered and what is in store
+   - Record what has been issued and what has been consumed
+3. Reconcile the quantities to the parent quantity | = | u | 3 | Reconciliation |
+   - Compare all quantities with the parent quantity
+   ! Status and material quantities add up to the parent quantity
+   ? Does everything add up? | Yes: 6 | No: 4
+4. Resolve the differences | = | u | 4 | Explained differences |
+   - Identify the source of each difference
+   - Resolve the difference before month end
+5. Post approved changes and transfers | = | u | 5 | Updated ledger |
+   - Check that the change or transfer is approved
+   - Post it through the ledger
+   > 3
+6. Report the reconciled quantity | = | s | + | Reconciliation report |
+   - Send the reconciled position to the package stakeholders
+
+## PTP-SCM-15-003
+in: conditional: Package awarded and due for repricing
+out: Revalidated package value submitted
+1. Select the packages for repricing | = | b | 1 | Packages to reprice |
+   - Check the package value against the threshold
+   - Check the time elapsed since the bid
+2. Collect current market data | = | u | 2 | Current market data |
+   - Collect current prices
+   - Collect current capacity
+   - Collect current lead times
+3. Reconcile scope and quantities | = | u | 3 | Scope and quantity differences |
+   - Compare the final contract scope with the bid assumption
+   - Compare the VBOQ quantities with the bid assumption
+4. Analyse the variance | = | u | 4 | Classified variance |
+   - Calculate the variance
+   - Assign it to estimating, market, scope or quantity
+5. Submit the revalidated package value | = | s | 5 | Revalidated package value |
+   - Prepare the revalidated package value
+   - Submit it to Commercial for negotiation and award decisions
+   - @Commercial (negotiator): Receive the revalidated package value
+
+## SSM-SCM-15-004
+in: timer: Demand planning cycle
+out: Group agreements allocated and monitored
+1. Consolidate the forward demand | = | u | 1 | Consolidated demand per package type |
+   - Collect the forward demand of the projects and domains
+   - Consolidate it for the same package type
+2. Identify aggregation opportunities | = | u | 2 | Aggregation opportunities |
+   - Compare the volumes
+   - Compare the timing
+   - Compare the locations
+   ? Is there an opportunity to aggregate? | Yes: 3 | No: end
+3. Assess the supplier capacity | = | u | 3 | Capacity assessment |
+   - Collect the capacity of the suppliers for the aggregated volume
+   - Assess whether they can serve it
+4. Create the group framework agreement | = | u | 4 | Framework agreement or capacity reservation |
+   - Prepare the framework agreement or the capacity reservation
+   - Confirm it with the supplier
+5. Allocate the agreement to the projects | = | u | 5 | Allocation per project |
+   - Allocate the agreed volume across the projects
+   - Notify the projects of their allocation
+6. Monitor the drawdown | = | u | 5 | Drawdown position |
+   - Track the drawdown of each project against its allocation
+
+## SSM-SCM-15-005
+in: timer: Spend review cycle
+out: Volumes to combine identified
+1. Collect the spend data | = | u | 1 | Group spend data |
+   - Collect the spend data of the group companies
+2. Validate the spend data | = | u | 1 | Clean spend data |
+   - Identify wrong, missing and duplicate records
+   - Update the data set
+   ! The spend data is complete and free of duplicates
+3. Analyse the spend by package type | = | u | 2 | Spend per package type |
+   - Assign each spend line to its package type
+   - Consolidate the spend per package type
+4. Compare paid prices with the reference price | = | u | 3 | Price deviations |
+   - Compare the price paid with the reference price
+   - Identify where the negotiated rate did not reach the transaction
+5. Review the forward demand across projects | = | u | 4 | Volumes to combine |
+   - Review the forward demand of the projects
+   - Identify where volume can be combined
+6. Report the category findings | = | s | + | Category report |
+   - Send the deviations and volumes to combine to the category owners
+
+## SSM-SCM-15-006
+in: message: Vendor registration request received
+out: Vendor recommended or request returned
+1. Receive the vendor registration request | = | r | 1 | Registration request | partner=Vendor; system=Supplier portal
+   - Receive the request through the supplier portal
+2. Validate the completeness of the application | = | u | 1 | Complete application | system=Supplier portal
+   - Check that every required document and field is submitted
+   ? Is the application complete? | Yes: 4 | No: 3
+3. Return the application to the vendor | = | s | + | List of missing items | partner=Vendor; system=Supplier portal
+   - Notify the vendor of what is missing
+   > 1
+4. Verify the legal and statutory documents | = | u | 2 | Verified documents |
+   - Verify the CR and the VAT registration
+   - Verify the GOSI and Zakat certificates
+   - Verify the bank letter
+   ! Documents agree with the records of the issuing authority
+5. Assess the vendor against the prequalification criteria | = | u | 3 | Prequalification assessment |
+   - Assess the financial standing
+   - Assess the technical capability
+   - Assess the HSE record
+   - Assess the category capability
+   ? Does the vendor meet the criteria? | Yes: 6 | No: 7
+6. Prepare the recommendation | = | u | 4 | Recommended scope, class and award limit |
+   - Define the scope and class of the supplier or subcontractor
+   - Define the award limit from its financial capability
+   > end
+7. Notify the vendor of the rejection | = | s | + | Rejection notice | partner=Vendor
+   - Send the decision with its reason
+
+## SSM-SCM-15-007
+in: timer: Category review cycle
+out: Alternate source approved and registered
+1. Identify alternate sources | = | u | 1 | Candidate sources |
+   - Review the strategic categories without an alternate source
+   - Identify credible alternate sources for each category
+2. Assess the alternate source | = | u | 1 | Qualified candidate |
+   - Assess the candidate against the qualification criteria
+   ? Is the source qualified? | Yes: 3 | No: 1
+3. Issue a trial order | = | s | 2 | Trial order | partner=Supplier
+   - Prepare the trial order
+   - Issue it to the alternate source
+4. Approve the alternate source technically | Technical approver | u | 2 | Technical approval |
+   - Evaluate the result of the trial order
+   ! Alternate is technically approved before it is needed
+   ? Is it technically approved? | Yes: 5 | No: 1
+5. Update the approved alternate source register | = | u | 3 | Alternate source register |
+   - Record the approved source and its category
+   - Review the register for categories still without an alternate
+
+## SSM-SCM-15-008
+in: message: RFQ ready to publish
+out: Sealed offers handed over for evaluation
+1. Prepare the RFQ for publication | = | u | + | RFQ package | system=Supplier portal
+   - Check the RFQ documents
+   - Select the suppliers to invite
+2. Publish the RFQ to the invited suppliers | = | s | 1 | Published RFQ | partner=Supplier; system=Supplier portal
+   - Publish the RFQ on the portal
+3. Collect the sealed offers | = | r | 2 | Sealed offers | partner=Supplier; system=Supplier portal
+   - Receive the sealed offers through the portal
+4. Close the RFQ at the deadline | = | y | + | Closed RFQ | system=Supplier portal
+   - Close the submission of offers
+   ! Offers stay sealed until the closing time
+5. Release the offers for evaluation | = | u | + | Offers for evaluation | system=Supplier portal
+   - Release the sealed offers to the evaluation team
+
+## SSM-SCM-15-009
+in: message: Tender for a category or framework requested
+out: Technical compliance sheet issued
+1. Confirm the sourcing strategy | = | u | 1 | Sourcing strategy |
+   - Consolidate the package type volume across business units and projects
+   - Confirm the strategy with that volume
+2. Prepare the RFx package | = | u | 2 | RFx package |
+   - Attach the technical specifications and the scope of work
+   - Attach the commercial terms
+   - Check the scope and quantities
+3. Issue the RFx to the suppliers | = | s | 3 | Issued RFx | partner=Supplier
+   - Select at least three approved suppliers
+   - Issue the RFx
+   ! At least three approved suppliers are invited
+4. Collect the quotations | = | r | 4 | Quotations | partner=Supplier
+   - Receive the quotations
+5. Validate the quotations | = | u | 4 | Validated quotations |
+   - Check that each quotation is complete
+   - Check the committed lead time of each supplier
+   ? Are the quotations valid? | Yes: 6 | No: 4
+6. Evaluate the technical offers | Technical evaluators | u | 5 | Technical scores |
+   - Evaluate each offer against the specification
+   - Record the scores
+7. Issue the technical compliance sheet | = | u | 5 | Technical compliance sheet (TCS) |
+   - Collect the evaluation of all stakeholders
+   - Generate the technical compliance sheet
+
+## SSM-SCM-15-010
+in: conditional: Aggregated demand for a category confirmed
+out: Contract or agreement signed
+1. Develop the category strategy | = | u | 1,5 | Category strategy |
+   - Retrieve the playbook of the package type
+   - Consolidate the demand of the projects for the package type
+   - Define the strategy for the category
+2. Define the selection criteria | = | u | 2 | Selection criteria |
+   - Define the sourcing criteria
+   - Define the supplier selection criteria
+3. Identify potential suppliers | = | u | 3 | Potential suppliers |
+   - Identify suppliers for the category
+4. Assess the suppliers for prequalification | = | u | 3 | Prequalified suppliers |
+   - Assess each supplier against the criteria
+   ? Are enough suppliers prequalified? | Yes: 5 | No: 3
+5. Select the supplier | = | u | 4 | Selected supplier |
+   - Compare the prequalified suppliers with the selection criteria
+   - Confirm the selection
+6. Sign the contract or agreement | = | u | 4 | Signed contract | partner=Supplier
+   - Prepare the contract or agreement
+   - Obtain the signatures of both parties
+
+## SSM-SCM-15-011
+in: message: Award confirmed
+out: Agreement renewed, amended or closed
+1. Issue the agreement to the supplier | = | s | 1 | BPA or CPA | partner=Supplier
+   - Enter the rates and the escalation mechanism
+   - Enter the delivery obligations
+   - Issue the agreement
+2. Obtain the signed agreement | = | r | 2 | Signed agreement | partner=Supplier
+   - Receive the signed agreement
+   - Archive a copy in the contract repository
+3. Assign the agreement to its package types | = | u | 3 | Agreement linked to package types |
+   - Assign the package types the agreement covers
+   - Test that a call-off routes to the agreement
+   ! Every package type covered is linked to the agreement
+4. Monitor the consumption | = | u | 4 | Consumption position |
+   - Compare the consumption with the ceiling
+   - Compare the remaining value with the expected demand
+   ? Will the next wave breach the ceiling? | Yes: 5 | No: 4
+5. Review the agreement before the ceiling is reached | = | u | 5 | Decision on the agreement |
+   - Review whether to renew, amend or close the agreement
+   - Process the decision before the wave that would breach the ceiling
+
+## SSM-SCM-15-012
+in: message: New price received
+out: Valid reference price published
+1. Capture the price | = | u | 1 | Price record |
+   - Enter the price with its date and source
+   - Enter the region, the quantity and the specification
+2. Assign the type of price | = | b | 2 | Labelled price |
+   - Assign the label: budget, bid, quotation, award or actual
+   ! Prices of different types are never averaged together
+3. Calculate the reference price | = | u | 3 | Proposed reference price |
+   - Calculate the reference price per package type
+   - Define how long it is valid
+4. Validate the reference price against the market | = | u | 4 | Validated reference price |
+   - Compare the reference price with the market before the bid cycle
+   ? Does the reference price still hold? | Yes: 5 | No: 3
+5. Publish the reference price | = | s | 3 | Published reference price |
+   - Publish the price with its validity
+6. Control the access to the price history | = | u | 5 | Protected price history |
+   - Review who can write to the price history
+   - Check that old records are not edited
+
+## SSM-SCM-15-013
+in: message: Supplier submits an invoice
+out: Invoice sent to Finance
+1. Receive the invoice through the portal | = | r | 1 | Invoice and documents | partner=Supplier; system=Supplier portal
+   - Provision the portal access of the supplier
+   - Receive the invoice and its supporting documents
+2. Check the supporting documents | = | u | + | Complete invoice | system=Supplier portal
+   - Check that the required documents are attached
+3. Match the invoice | = | y | 2 | Match result | system=Supplier portal
+   - Match the invoice with the purchase order
+   - Match the invoice with the goods receipt
+   ! Invoice, purchase order and goods receipt agree
+   ? Does the invoice match? | Yes: 5 | No: 4
+4. Resolve the exception | Procurement | u | 3 | Resolved exception |
+   - Identify the reason of the exception
+   - Resolve it with the supplier
+   > 3
+5. Send the invoice to Finance | = | s | 3 | Matched invoice | system=Supplier portal
+   - Send the matched invoice
+   - @Finance: Receive the matched invoice
+
+## SSM-SCM-15-014
+in: message: Request from Business Development or Estimating
+out: Bid support pack returned
+1. Receive the bid support request | = | r | 1 | Request with deadline |
+   - @Business Development or Estimating: Send the specific request with its deadline
+   - Register the request and its deadline
+2. Collect the supplier questionnaires | = | u | 2 | Completed questionnaires | partner=Supplier
+   - Send the questionnaires to suppliers and subcontractors
+   - Collect the completed responses
+3. Retrieve the vendor documents | = | u | 3 | Current vendor documents |
+   - Retrieve the requested vendor documents
+   - Check that they are current
+4. Prepare the procurement plan and strategy | = | u | 4 | Procurement plan and strategy |
+   - Check whether the bid needs a plan and strategy
+   - Prepare the expected procurement plan and strategy
+5. Prepare the indicative prices | = | u | 5 | Indicative prices |
+   - Collect indicative prices for the selected items
+   - Record the validity date of the prices
+6. Submit the pack to the requester | = | s | 6 | Bid support pack |
+   - Consolidate the pack
+   - Send it before the deadline
+7. Archive the pack | = | u | 6 | Archived pack |
+   - Archive a copy for reuse
+
+## STC-SCM-15-015
+in: message: Approved subcontract requisition received
+out: SCR routed to its procurement channel
+1. Receive the approved SCR | = | r | 1 | Approved SCR |
+   - Receive the subcontract requisition
+   - Check its approval
+2. Review the completeness of the SCR | = | u | 2 | Review result |
+   - Check the specifications and quantities
+   - Check the target
+   - Check the SOW and the TS
+   ! The SCR is approved and complete
+   ? Is the SCR complete and compliant? | Yes: 4 | No: 3
+3. Return the SCR with written clarification | = | s | 4 | Written clarification |
+   - Record what is incomplete or non-compliant
+   - Return the SCR
+   - @Requester: Update the SCR and submit it again
+   > 1
+4. Select the procurement channel | = | b | 3 | Selected channel |
+   - Review whether the work needs a sole subcontractor or an RFx
+5. Send the SCR to the channel | = | s | 3 | Routed SCR |
+   - Send the SCR to the selected channel
+
+## STC-SCM-15-016
+in: message: Validated subcontract requisition received
+out: Sub-package sourced
+1. Define the scope of the subcontract | = | u | 1 | Subcontract scope |
+   - Identify the package activities the subcontract covers
+2. Create the sub-package | = | u | 3 | Sub-package with target price |
+   - Create the sub-package under the parent subcontract package
+   - Enter the target price
+3. Select the subcontractors to invite | = | u | 2 | Bidder list |
+   - Select subcontractors from the AVL or among the qualified ones
+4. Issue the RFQ or RFP | = | s | 2 | Issued RFQ or RFP | partner=Subcontractor
+   - Issue the enquiry for the package
+5. Evaluate the offers | = | u | 2 | Sourcing result |
+   - Compare the offers with each other
+   - Compare the offers with the target price
+
+## STC-SCM-15-017
+in: message: Subcontract package ready for tender
+out: Technical compliance sheet issued
+1. Confirm the sourcing approach | = | u | 1 | Sourcing approach and volume |
+   - Retrieve the playbook of the package type
+   - Confirm the volume from the sub-packages it covers
+2. Prepare the RFx package | = | u | 2 | RFx package |
+   - Attach the technical specifications and the scope of work
+   - Attach the commercial terms
+   - Check the scope and quantities
+3. Issue the RFx to the subcontractors | = | s | 3 | Issued RFx | partner=Subcontractor
+   - Select at least three approved subcontractors
+   - Attach the delivery schedule
+   - Issue the RFx
+   ! At least three approved subcontractors are invited
+4. Collect the quotations | = | r | 4 | Quotations | partner=Subcontractor
+   - Receive the quotations
+5. Validate the quotations | = | u | 4 | Validated quotations |
+   - Check that each quotation is complete
+   - Check the committed lead time of each subcontractor
+   ? Are the quotations valid? | Yes: 6 | No: 4
+6. Evaluate the technical offers | Technical evaluators | u | 5 | Technical scores |
+   - Evaluate each offer against the specification
+   - Record the scores
+7. Issue the technical compliance sheet | = | u | 5 | Technical compliance sheet (TCS) |
+   - Collect the evaluation of all stakeholders
+   - Generate the technical compliance sheet
+
+## STC-SCM-15-018
+in: message: Approved SCR with an agreed rate
+out: Subcontract agreement acknowledged
+1. Validate the SCR and the agreed rate | = | u | 1 | Validated SCR and rate |
+   - Check that the SCR is approved
+   - Confirm the rate already agreed
+2. Prepare the subcontract agreement | = | u | 2 | Draft SCA |
+   - Enter the segment and the sub-package
+   - Enter the delivery point at the actual location on site
+3. Assign the expenditure type | = | u | 3 | Coded SCA |
+   - Assign the expenditure type of the requisition to the SCA
+   ! The cost is coded once and lands on the correct expenditure type
+4. Define the invoicing reference | = | u | 5 | Reference requirement for the IPA |
+   - Enter the requirement to show segment and package on every IPA
+5. Release the subcontract agreement | = | s | 1 | Released SCA | partner=Subcontractor
+   - Release the SCA at the agreed rate
+6. Obtain the acknowledgement of the Time Schedule | = | r | 4 | Acknowledged Time Schedule | partner=Subcontractor
+   - Receive the acknowledgement of the subcontract
+   - Check that the Time Schedule is acknowledged as well
+   ? Is the Time Schedule acknowledged? | Yes: end | No: 6
+
+## STC-SCM-15-019
+in: message: Negotiated subcontract agreement ready
+out: Subcontractor handed over to project management
+1. Review the agreement | Corporate Legal and Commercial | u | 1 | Reviewed agreement |
+   - Review the legal terms
+   - Review the commercial terms
+   ? Is the agreement ready to sign? | Yes: 3 | No: 2
+2. Update the agreement | = | u | + | Updated agreement |
+   - Update the terms that were commented
+   > 1
+3. Check the signature limit | = | b | 1 | Authorised signatory |
+   - Check the value against the delegation of authority of the project
+4. Sign the agreement digitally | DoA | u | 1 | Signed agreement | partner=Subcontractor
+   - Sign the agreement within the authority limit
+   ! Signatory is within the delegation of authority
+5. Transfer the subcontractor to the project management team | = | s | 2 | Handover |
+   - Send the signed agreement and its documents
+   - @Project management team: Receive the subcontractor for administration
+6. Release the start of the contract | Project management team | u | 2 | Contract started |
+   - Notify the subcontractor of the start of execution
+
+## STC-SCM-15-020
+in: message: Change request received
+out: Variation order in place and quantities reconciled
+1. Receive the change request | = | r | 1 | Change request |
+   - Receive the request through the system
+   - Identify its type: extension of time, added quantity or descoping
+2. Assess the value of the change | = | u | 2 | Assessed change |
+   - Calculate the change against the SCA value
+   ? Is the change within 10% of the SCA value? | Yes: 3 | No: 4
+3. Process the amendment | = | u | 2 | Draft amendment |
+   - Prepare the amendment within the threshold
+   > 5
+4. Prepare the change above the threshold | = | u | 3 | Change for higher authority |
+   - Prepare the change with its justification
+   - Identify the approver in the authority matrix
+5. Approve the change | DoA | u | 3 | Approval decision |
+   - Review the change and its value
+   ! Approval follows the Delegation of Authority matrix
+   ? Is the change approved? | Yes: 7 | No: 6
+6. Notify the requester of the rejection | = | s | + | Rejection notice |
+   - Send the decision with its reason
+   > end
+7. Sign the amendment digitally | = | u | 4 | Signed variation order | partner=Subcontractor
+   - Obtain the digital signature of both parties
+8. Update the package quantity reconciliation | = | u | 5 | Updated parent package |
+   - Update the parent package with the approved change
+
+## STC-SCM-15-021
+in: conditional: Subcontract work completed or terminated
+out: Subcontract closed
+1. Verify the completion | = | u | 1 | Verified completion |
+   - Compare delivery and receipts with the sub-package quantity
+   - Compare the work done with the scope
+   ? Is the scope complete? | Yes: 3 | No: 2
+2. Resolve the open items | = | u | + | Closed open items | partner=Subcontractor
+   - Notify the subcontractor of the open quantity or scope
+   > 1
+3. Reconcile the final account | = | u | 2 | Final account |
+   - Reconcile the final account with the subcontractor
+4. Confirm the end of the defects liability period | = | u | 2 | DLP sign-off |
+   - Obtain the sign-off of the defects liability period
+5. Release the retention | = | u | 2 | Released retention |
+   - Check that the final account and the sign-off are complete
+   - Release the retention
+   ! Retention is released after the defects liability sign-off only
+6. Close the subcontract | = | u | 2 | Closed or terminated subcontract | partner=Subcontractor
+   - Issue the official variation order
+   - Close or terminate the subcontract
+
+## NGA-SCM-15-022
+in: timer: Playbook review cycle
+out: Playbook updated
+1. Define the negotiation approach | = | u | 1 | Approach per package type |
+   - Define the approach and its levers
+   - Define the sequence
+2. Define the price positions | = | u | 2 | Target and walk-away positions |
+   - Retrieve the should-cost and the reference price
+   - Define the target position
+   - Define the walk-away position
+3. Define the non-price terms | = | u | 3 | Non-price terms |
+   - Define payment, lead time and warranty terms
+   - Define risk allocation and penalties
+4. Publish the playbook | = | s | + | Published playbook |
+   - Publish the playbook to the negotiators
+5. Record the negotiation outcomes | = | u | 4 | Outcomes and levers that worked |
+   - Record the outcome of each negotiation
+   - Record which levers worked
+6. Update the playbook | = | u | 5 | Updated playbook |
+   - Review the results of the cycle
+   - Update the approach and the positions
+
+## NGA-SCM-15-023
+in: message: Technical evaluation completed
+out: Bid comparison issued
+1. Receive the commercial offers | = | r | 1 | Commercial offers | partner=Supplier; system=Supplier portal
+   - Receive the commercial offers through the portal
+2. Control the sealed offers | = | y | 1 | Sealed offers | system=Supplier portal
+   - Check that the technical evaluation is complete
+   ! Commercial offers stay sealed until the technical evaluation is complete
+3. Evaluate the prices | = | u | 2 | Commercial evaluation |
+   - Compare the offered rates with the VBOQ rate
+   - Record the deviation from the internal benchmark
+4. Check the lead times | = | u | 3 | Lead time compliance |
+   - Compare the offered lead times with the approved procurement plan
+5. Prepare the bid comparison | = | u | 3 | Bid comparison |
+   - Consolidate prices and lead time compliance
+6. Submit the bid comparison | = | s | + | Submitted bid comparison |
+   - Submit the bid comparison for negotiation
+
+## NGA-SCM-15-024
+in: message: Bid comparison received
+out: Award recommendation released
+1. Maintain the negotiation authority matrix | = | u | 3 | Current authority matrix |
+   - Check that every value band has a negotiator level
+   - Update the matrix from the smallest package to unlimited value
+2. Assign the negotiator | = | b | 4,6 | Assigned negotiator |
+   - Assign the negotiator level the value calls for
+   - Check that the negotiator is independent of the requester and of Procurement
+   ! The negotiator does not control the requisition
+   ? Is the value within the delegated limit? | Yes: 4 | No: 3
+3. Escalate past the delegated limit | = | s | 5 | Escalated package |
+   - Escalate in order: BU CEO, Corporate CEO, MD, Chairman, Board
+4. Prepare the negotiation | Negotiator | u | 2,8 | Negotiation file |
+   - Compare the offers with the target price of the sub-package
+   - Prepare the reference price, the should-cost and the negotiation history
+5. Negotiate with the suppliers | Negotiator | u | 1 | Negotiated offer | partner=Supplier
+   - Select the offers with the highest technical evaluation weightage
+   - Negotiate price and terms
+   ? Does the package need the committee? | Yes: 6 | No: 7
+6. Review the package in the committee | Negotiation committee | u | 7,8 | Committee decision |
+   - Check that the negotiator, the BU CEO representative and the technical owner are present
+   - Review the reference price, the should-cost and the history before deciding
+7. Record the negotiation | Negotiator | u | 9 | Negotiation record |
+   - Record the mandate and the target
+   - Record the final outcome
+8. Release the award recommendation | = | s | 10 | Award recommendation |
+   - Check that the committee decision is on record
+   - Release the award recommendation
+
+## NGA-SCM-15-025
+in: message: Negotiation outcome recorded
+out: Award issued and rate registered
+1. Prepare the award recommendation | = | u | 1 | Award recommendation |
+   - Prepare the recommendation for the shortlisted supplier
+2. Approve the award | DoA | u | 2 | Approval decision |
+   - Review the recommendation
+   ? Is the award approved? | Yes: 3 | No: 1
+3. Issue the award documentation | = | s | 3 | Award documentation | partner=Supplier
+   - Attach the approved delivery schedule
+   - Issue the award documentation
+4. Notify the vendors | = | s | 4 | Vendor notification | partner=Supplier
+   - Notify the awarded vendor
+   - Notify the other vendors
+5. Register the awarded rate in the Price Book | = | u | 5 | Price Book entry |
+   - Enter the rate against the package type
+   - Enter the date, source, region and specification
+
+## PRO-SCM-15-026
+in: message: Approved purchase requisition received
+out: PR routed to its procurement channel
+1. Receive the approved PR | = | r | 1 | Approved PR |
+   - Receive the purchase requisition
+   - Check its approval
+2. Review the completeness of the PR | = | u | 2 | Review result |
+   - Check the specifications and quantities
+   - Check the target
+   - Check the delivery schedule
+   ! The PR is approved and complete
+   ? Is the PR complete and compliant? | Yes: 4 | No: 3
+3. Return the PR with written clarification | = | s | 4 | Written clarification |
+   - Record what is incomplete or non-compliant
+   - Return the PR
+   - @Requester: Update the PR and submit it again
+   > 1
+4. Select the procurement channel | = | b | 3 | Selected channel |
+   - Review whether the purchase needs a sole supplier or an RFx
+5. Send the PR to the channel | = | s | 3 | Routed PR |
+   - Send the PR to the selected channel
+
+## PRO-SCM-15-027
+in: message: Vendor proposed for a project
+out: Vendor accepted or rejected for the project
+1. Receive the vendor for screening | = | r | + | Vendor to screen |
+   - Check that the vendor is onboarded in the vendor portal
+2. Assess the technical criteria | = | u | 1 | Technical result |
+   - Compare the vendor with the technical criteria of the project
+3. Assess the financial criteria | = | u | 1 | Financial result |
+   - Compare the vendor with the financial criteria of the project
+4. Assess the HSE criteria | = | u | 1 | HSE result |
+   - Compare the vendor with the HSE criteria of the project
+   ! Every criterion of this project is assessed
+   ? Does the vendor meet all criteria? | Yes: 5 | No: 6
+5. Register the vendor for the project | = | u | + | Vendor accepted for the project |
+   - Record the vendor as prequalified for the project
+   > end
+6. Notify the vendor of the rejection | = | s | + | Rejection notice | partner=Vendor
+   - Send the decision with its reason
+
+## PRO-SCM-15-028
+in: message: Package ready for tender
+out: Technical compliance sheet issued
+1. Confirm the sourcing approach | = | u | 1 | Sourcing approach and volume |
+   - Retrieve the playbook of the package type
+   - Confirm the volume from the sub-packages it covers
+2. Prepare the RFx package | = | u | 2 | RFx package |
+   - Attach the technical specifications
+   - Attach the commercial terms
+   - Check the scope and quantities
+3. Issue the RFx to the suppliers | = | s | 3 | Issued RFx | partner=Supplier
+   - Select at least three approved suppliers
+   - Attach the delivery schedule
+   - Issue the RFx
+   ! At least three approved suppliers are invited
+4. Collect the quotations | = | r | 4 | Quotations | partner=Supplier
+   - Receive the quotations
+5. Validate the quotations | = | u | 4 | Validated quotations |
+   - Check that each quotation is complete
+   - Check the committed lead time of each supplier
+   ? Are the quotations valid? | Yes: 6 | No: 4
+6. Evaluate the technical offers | Technical evaluators | u | 5 | Technical scores |
+   - Evaluate each offer against the specification
+   - Record the scores
+7. Issue the technical compliance sheet | = | u | 5 | Technical compliance sheet (TCS) |
+   - Collect the evaluation of all stakeholders
+   - Generate the technical compliance sheet
+
+## PRO-SCM-15-029
+in: conditional: Material submittal required
+out: Submittal approved and reported
+1. Collect the technical submittal | = | r | 1 | Technical submittal sub-package | partner=Supplier
+   - Receive the technical submittal sub-package
+2. Review the submittal | Technical Support and Quality | u | 2 | Reviewed submittal |
+   - Review the submittal against the specification
+   ? Does it meet the specification? | Yes: 3 | No: 5
+3. Submit the submittal formally | Quality | s | 3 | Formal submission | partner=Consultant and client
+   - @=: Transfer the submittal to Quality
+   - Submit it to the consultant and the client
+4. Track the approval status | = | u | 4 | Approval status |
+   - Schedule the required-approval date backwards from the wave that needs the material
+   - Compare the status with that date
+   ? What is the status? | Approved: 7 | Commented: 5 | Late for a cell start: 6
+5. Resolve the comments | = | u | 5 | Resubmittal | partner=Supplier
+   - Send the comments to the vendor
+   - Collect the resubmittal with Quality
+   > 2
+6. Escalate the submittal | = | s | 6 | Escalation |
+   - Escalate the submittal whose approval date threatens a cell start
+   > 4
+7. Report the submittal status | = | s | 7,8 | Submittal status |
+   - Report the status in the procurement report
+   - Report the status in the package fulfilment position
+
+## PRO-SCM-15-030
+in: message: Award or framework rate available
+out: Purchase order closed
+1. Confirm the award or framework rate | = | u | 1 | Confirmed rate |
+   - Compare the award or the framework rate with the approved requisition
+2. Prepare the purchase order | = | u | 3,4,5 | Prepared purchase order |
+   - Enter the segment and the sub-package
+   - Enter the delivery point at the actual location on site
+   - Assign the expenditure type
+   - Enter the requirement to show segment and package on the delivery note
+3. Release the purchase order | = | s | 2,6 | Released purchase order | partner=Supplier
+   - Release the order at the agreed rate or the RFx outcome
+   - Register the order in the open-order log with its date and owner
+4. Obtain the supplier acknowledgement | = | r | 7 | Acknowledged delivery date | partner=Supplier
+   - Receive the acknowledgement of the order and of the delivery date
+   - Escalate the order that is not acknowledged within the agreed window
+5. Manage the long-lead items | = | u | 8,9 | Long-lead list and orders |
+   - Identify long-lead items by comparing the material lead times
+   - Confirm the list once segments and wave dates are fixed
+   - Monitor long-lead orders in the package fulfilment report
+6. Review the priority of the open orders | = | u | 10 | Prioritised orders |
+   - Compare the material criticality with the approved procurement schedule
+7. Monitor the deliveries | = | u | 11 | Material readiness |
+   - Compare the deliveries with the schedule dates
+   - Report the material readiness into the Pulse Check
+   ? Would a shortage stop a segment from opening? | Yes: 8 | No: 9
+8. Handle the shortage | = | u | 12,13 | Recovery action |
+   - Escalate the shortage
+   - Select the recovery: partial delivery, alternate source or expedited freight
+   > 7
+9. Schedule the delivery slot | = | u | 14 | Delivery slot |
+   - Confirm the slot with the warehouse team against the schedule
+10. Confirm the received quantity | = | u | 15 | Confirmed receipt |
+   - Compare the receipt with the sub-package line and its segment reservation
+11. Match the order, receipt and invoice | = | u | 16 | Three-way match |
+   - Check the three-way match with the segment code
+   ! Order, receipt and invoice agree
+12. Close the purchase order | = | u | 17,18 | Closed order and vendor record |
+   - Check that amendments went through Procurement Change Control only
+   - Close the order after the final receipt and invoice match
+   - Record the delivery performance of the vendor
+
+## PRO-SCM-15-031
+in: message: Change request received
+out: Approved change reflected in the package
+1. Receive the change request | = | r | 1 | Change request |
+   - Receive the request through the system
+2. Evaluate the procurement impact | = | u | 3 | Evaluated impact |
+   - Compare the original PO amount with the value of the change
+   ? Is the change within 10% of the PO value? | Yes: 3 | No: 4
+3. Process the amendment | = | u | 2 | Draft amendment |
+   - Prepare the amendment within 10% of the PO value
+   > 5
+4. Process the change order | = | u | 4 | Draft change order |
+   - Prepare the change order
+   - Check its value against the threshold in the authority matrix
+5. Approve the change | DoA | u | 5 | Approval decision |
+   - Review the change and its impact
+   ! Approval follows the Delegation of Authority matrix
+   ? Is the change approved? | Yes: 7 | No: 6
+6. Notify the requester of the rejection | = | s | + | Rejection notice |
+   - Send the decision with its reason
+   > end
+7. Update the package quantity reconciliation | = | u | 6 | Updated parent package |
+   - Update the parent package with the approved change
+
+## PRO-SCM-15-032
+in: message: Supplier invoice received
+out: Payment confirmed
+1. Receive the supplier invoice | = | r | 1 | Supplier invoice | partner=Supplier
+   - Receive the invoice
+   - Check that the material is delivered or the service completed
+2. Validate the invoice | = | u | 2,3 | Validation result |
+   - Compare the invoice with the PO and the GRN
+   - Compare the invoiced rate with the framework and PO rate
+   - Record any deviation
+   ! Invoice agrees with PO, GRN and rate
+   ? Is the invoice correct? | Yes: 4 | No: 3
+3. Resolve the discrepancy | = | u | 5 | Resolved discrepancy | partner=Supplier
+   - Resolve the difference between the invoice and the PO or GRN
+   > 2
+4. Submit the invoice for payment processing | = | s | 4 | Submitted invoice | system=Oracle supplier portal
+   - Submit the invoice through the Oracle supplier portal
+5. Update the invoice submission log | = | u | 6 | Invoice log |
+   - Record the invoice and its status
+6. Submit the payment request | = | s | 7 | Payment request |
+   - Submit the payment request to Finance
+   - @Finance: Receive the payment request
+7. Track the payment | = | u | 8 | Payment status |
+   - Confirm the payment status with Finance
+   - Escalate the payment when it is delayed
+
+## PRO-SCM-15-033
+in: conditional: Purchase order fully delivered
+out: Purchase order closed and value released
+1. Verify the delivery and receipts | = | u | 1 | Verified receipts |
+   - Compare delivery and receipts with the sub-package quantity
+   ? Is the quantity complete? | Yes: 3 | No: 2
+2. Resolve the open quantity | = | u | + | Resolved quantity | partner=Supplier
+   - Confirm the open quantity with the supplier
+   > 1
+3. Confirm the invoice and payment closure | = | u | 2 | Confirmed payment |
+   - Check that all invoices are paid
+4. Approve the closure | DoA | u | 3 | Closure approval |
+   - Review the receipts and the payment status
+   ? Is the closure approved? | Yes: 5 | No: 1
+5. Release the residual commitment | = | u | 3 | Released commitment |
+   - Release the residual value back to the project budget
+6. Close the purchase order | = | u | + | Closed purchase order |
+   - Update the order status to closed
+
+## PRO-SCM-15-034
+in: message: Indirect service required
+out: Service confirmed and package reviewed
+1. Define the service package | = | u | 1 | Service package definition |
+   - Define the scope, the budget and the deliverables
+   - Define the service levels and how they are measured
+   ! The package is defined before the award
+2. Record the service delivery | = | u | 2 | Service entry sheet |
+   - Record the service in a service entry sheet instead of a goods receipt
+3. Confirm the service level | Service owner | u | 3 | Confirmed service level |
+   - Compare the service with the agreed level
+   ? Was the service level met? | Yes: 5 | No: 4
+4. Process the service credit or deduction | = | u | 4 | Service credit |
+   - Calculate the credit or deduction
+   - Record it on the service entry sheet
+5. Release the payment | = | u | 3 | Released payment |
+   - Check the confirmation of the service owner
+   - Release the payment
+6. Review the package before it renews | = | u | 5 | Renewal decision |
+   - Track the renewal, expiry and auto-renewal dates
+   - Review the package before its renewal date
+
+## PRO-SCM-15-035
+in: message: Urgent purchase requested
+out: Urgent purchase documented and analysed
+1. Verify the urgency | = | u | 2 | Urgency classification |
+   - Verify the classification before bypassing the standard cycle
+   ? Is it urgent or a breakdown? | Yes: 2 | No: end
+2. Check the petty cash policy | = | b | 1 | Policy check |
+   - Check the purchase against the petty cash policy
+   ! The purchase complies with the petty cash policy
+3. Approve the urgent purchase | DoA | u | 3 | Pre-approval |
+   - Review the request before the purchase proceeds
+   ? Is it approved? | Yes: 4 | No: end
+4. Transport the material to the site | = | u | 4 | Expedited delivery |
+   - Schedule the expedited transport
+   - Schedule the out-of-hours site delivery
+5. Prepare the documentation | = | u | 5 | Approved documentation |
+   - Collect the required documents from the stakeholders
+   - Obtain the appropriate approval
+6. Analyse recurring urgent purchases | = | u | 6 | Corrective action |
+   - Analyse which urgent purchases come back
+   - Define the action for the planning failure behind them
+
+## PRO-SCM-15-036
+in: message: Request for approval
+out: Decision recorded in the audit trail
+1. Assess the approval threshold | = | b | 1 | Approval level |
+   - Check the value band
+   - Check the commodity class and the business unit
+   ? Does it need the designated authority? | Yes: 2 | No: 3
+2. Escalate the request | = | s | 2 | Escalated request |
+   - Escalate above-threshold, single-source and deviation requests
+3. Review the request | DoA | u | + | Decision |
+   - Review the request and decide
+4. Record the decision | = | u | 3 | Audit trail entry |
+   - Record the decision and its conditions
+   - Record the reason of a rejection
+   ! Every decision is recorded in the system audit trail
+5. Maintain the approver hierarchies | = | u | 4 | Current approver hierarchy |
+   - Update the hierarchy and the escalation path
+   - Update temporary delegations during absence or role change
+
+## PRO-SCM-15-037
+in: timer: Local content reporting cycle
+out: Local content reported and gaps acted on
+1. Collect the supplier certificates | = | r | 2 | Certificates and declarations | partner=Supplier
+   - Collect the local content certificates and declarations
+2. Validate the certificates | = | u | 2 | Validated certificates |
+   - Check that each certificate is valid
+   ? Are the certificates valid? | Yes: 3 | No: 1
+3. Calculate the achieved percentage | = | u | 3 | Percentage per project and company |
+   - Calculate the percentage of each project
+   - Consolidate it at company level
+4. Verify the achievement | = | u | 1 | Verified achievement |
+   - Compare it with the client commitment
+   - Compare it with the regulatory threshold
+   ? Is there a gap to the target? | Yes: 5 | No: 6
+5. Prepare sourcing actions | = | u | 5 | Proposed sourcing actions |
+   - Report the gap early
+   - Prepare sourcing actions that raise the percentage
+6. Report the performance | = | s | 4 | Local content and sustainability report | partner=Client
+   - Send the report to the client
+   - Send the report to the Local Content department and the Board
+7. Provision data to the bid teams | = | s | 6 | Verified local content data |
+   - Send verified local content data on request
+
+## VRM-SCM-15-038
+in: message: Vendor registration request received
+out: Vendor active for procurement
+1. Receive the vendor registration request | = | r | 1 | Registration request | partner=Vendor; system=Supplier portal
+   - Receive the request through the supplier portal
+2. Validate the completeness of the application | = | u | 1 | Complete application | system=Supplier portal
+   - Check that every required document and field is submitted
+   ? Is the application complete? | Yes: 4 | No: 3
+3. Return the application to the vendor | = | s | + | List of missing items | partner=Vendor; system=Supplier portal
+   - Notify the vendor of what is missing
+   > 1
+4. Verify the legal and statutory documents | = | u | 2 | Verified documents |
+   - Verify the CR and the VAT registration
+   - Verify the GOSI and Zakat certificates
+   - Verify the bank letter
+   ! Documents agree with the records of the issuing authority
+5. Assess the vendor against the prequalification criteria | = | u | 3 | Prequalification assessment |
+   - Assess the financial standing
+   - Assess the technical capability
+   - Assess the HSE record
+   - Assess the category capability
+   ? Does the vendor meet the criteria? | Yes: 7 | No: 6
+6. Notify the vendor of the rejection | = | s | + | Rejection notice | partner=Vendor
+   - Send the decision with its reason
+   > end
+7. Create the vendor record | = | u | 4 | Vendor record | system=Oracle supplier master
+   - Enter the category and the site
+   - Enter the payment terms and the banking details
+8. Release the vendor for procurement | = | u | 5 | Active vendor | system=Oracle supplier master
+   - Release the vendor for procurement transactions
+   - Notify the requesting BU of the approved category scope
+
+## VRM-SCM-15-039
+in: timer: Vendor data review cycle
+out: Vendor database current
+1. Monitor the expiry dates | = | u | 1 | Expiring documents |
+   - Monitor certifications and licences
+   - Monitor insurances and statutory registrations
+   ? Are documents about to expire? | Yes: 2 | No: 4
+2. Request updated documents | = | s | 2 | Document request | partner=Vendor
+   - Request the updated documents ahead of the expiry
+   ? Were they received before the expiry? | Yes: 4 | No: 3
+3. Control vendors with expired documents | = | u | 2 | Blocked vendor |
+   - Update the vendor status to blocked for transactions
+   ! No transaction with a vendor whose documents are expired
+4. Resolve duplicate and dormant records | = | u | 3 | Clean vendor records |
+   - Identify duplicate vendor records and consolidate them
+   - Identify dormant vendors and update them to inactive
+5. Assign the supplier class | = | u | 5 | Classified suppliers |
+   - Assess the volume and the financial capability
+   - Assess the scope of work
+6. Maintain the central vendor database | = | u | 4 | Single approved vendor source |
+   - Update the central database for the whole group
+
+## VRM-SCM-15-040
+in: timer: Vendor review period
+out: Vendor performance recorded and shared
+1. Monitor the vendor performance | = | u | 1 | Performance data |
+   - Compare the deliveries with the schedule date
+   - Compare the work with the SOW and the contract terms
+2. Collect the stakeholder feedback | = | r | 2 | Stakeholder feedback |
+   - @Stakeholders: Submit the feedback on the vendor
+   - Record the findings
+3. Evaluate the vendor | = | u | + | Vendor rating |
+   - Evaluate the performance data together with the feedback
+4. Update the performance data in the system | = | u | 3 | Vendor performance record |
+   - Record the result to support selection and deselection decisions
+5. Send the feedback to the vendor | = | s | 4 | Improvement feedback | partner=Vendor
+   - Send the performance feedback with the points to improve
+
+## VRM-SCM-15-041
+in: message: Vendor issue escalated
+out: Issue closed
+1. Receive the vendor issue | = | r | 1 | Escalated issue |
+   - @Business unit or site: Submit the issue that needs escalation
+   - Register the issue
+2. Resolve the issue with the stakeholders | = | u | 2 | Corrective action | partner=Vendor
+   - Identify the type: quality, HSE, delivery or invoice
+   - Define the corrective action with the stakeholders
+   - Record the corrective action
+   ? Is the issue resolved? | Yes: 6 | No: 3
+3. Prepare the escalation brief | = | u | 3 | Escalation brief |
+   - Prepare the non-conformance
+   - Attach the supporting evidence
+4. Escalate the matter to Legal | = | s | 3 | Legal case |
+   - Send the escalation brief to the legal team
+   - @Legal team: Handle the case
+5. Track the escalation | = | u | 4 | Escalation status |
+   - Track the status with the legal team
+6. Confirm the closure of the issue | = | u | 4 | Closed issue |
+   - Confirm the closure with the business unit or site
+   - Close the issue
+
+## WHM-SCM-15-042
+in: message: Delivery notification from the wave delivery calendar
+out: Material stored and ready
+1. Receive the delivery notification | = | r | 1 | Expected delivery |
+   - Receive the notification from the wave delivery calendar
+2. Verify the delivery note and the PO | = | u | 2 | Verified documents | partner=Supplier
+   - Check the supplier delivery note
+   - Check that the PO is valid
+3. Inspect the material | = | m | 3 | Inspection result |
+   - Inspect the quantity and the condition
+   - Inspect the compliance with the specification
+   ! Quantity, condition and specification are inspected at receipt
+   ? Does the material conform? | Yes: 5 | No: 4
+4. Return the non-conforming items | = | m | 6 | NCR and quarantined items | partner=Supplier
+   - Transfer the items to quarantine
+   - Issue the NCR
+   > end
+5. Create the GRN | = | u | 4 | GRN | system=Oracle
+   - Create the GRN against the received quantities
+   - Assign the sub-inventory and the locator
+6. Generate the material label | = | u | 9 | Material label |
+   - Generate the label with Package ID, Sub-Package, Segment and item code
+   - Check that it shows the PO reference, the quantity and the batch
+   - Attach the label to the item
+7. Transfer the items to storage | = | m | 5,8,10 | Stored items |
+   - Transfer the items according to the storage requirements
+   - Maintain the Sub-Package identity of direct and high-value indirect materials
+   - Capture the location by scanning the label at put-away
+8. Confirm the material readiness | = | s | 7 | Readiness status |
+   - Update the material readiness status
+
+## WHM-SCM-15-043
+in: conditional: Site storage required for a wave
+out: Site material stored, controlled and reported
+1. Plan the on-site storage | = | u | 1 | Storage plan |
+   - Calculate the peak wave demand plus the agreed buffer
+   - Define the storage size
+2. Receive the material at the laydown position | = | m | 2 | Inspected material |
+   - Receive the material at the cell laydown position
+   - Inspect it before storage
+3. Assign the storage area | = | m | 5,7 | Segregated and labelled lots |
+   - Assign the material to its package and its Segment-designated area
+   - Attach the label with the Segment and Cell reservation to every lot
+4. Schedule the material handling equipment | = | u | 4 | Equipment schedule |
+   - Schedule the equipment against the wave schedule
+5. Reconcile the site inventory | = | u | 3 | Reconciled site records |
+   - Update the site inventory records
+   - Compare the records with the cell consumption
+   ! Site records agree with the cell consumption
+6. Report the stored material | = | s | 6 | Stored material report |
+   - Report the stored material by Sub-Package for direct and high-value indirect packages
+
+## WHM-SCM-15-044
+in: message: Sales order, transfer order or material request
+out: Order dispatched and reported
+1. Receive the order or material request | = | r | 1 | Order or request | system=Oracle
+   - Receive sales orders, transfer orders and material requests
+2. Confirm the availability | = | u | 2 | Confirmed availability | system=Oracle
+   - Check the available stock
+   - Check the dispatch readiness against the wave schedule
+   ? Is the material available? | Yes: 4 | No: 3
+3. Notify the requester of the shortage | = | s | + | Shortage notice |
+   - Notify the requester of the expected date
+   > 2
+4. Create the material issuance | = | u | 3 | Pick and ship transaction | system=Oracle
+   - Create the pick and ship transaction
+   - Assign it to the delivery location
+5. Execute the loading and dispatch | = | m | 4 | Loaded material |
+   - Confirm the loading with the production and logistics teams
+   - @Production and logistics teams: Perform the loading
+6. Issue the dispatch documents | = | u | 5 | Delivery note and weight ticket |
+   - Issue the delivery note
+   - Issue the weight ticket
+7. Update the order status | = | u | 6 | Updated order | system=Oracle
+   - Update the status when the dispatch is confirmed
+8. Report the dispatch volumes to Finance | = | s | 7 | Dispatch volumes |
+   - Report the volumes for revenue recognition and billing
+
+## WHM-SCM-15-045
+in: message: Transfer request received
+out: Material moved and locators updated
+1. Receive the transfer request | = | r | + | Transfer request | system=Oracle
+   - Receive the request with source and destination
+2. Retrieve the material | = | m | 1,5 | Picked material |
+   - Retrieve the material from the designated locator by scanning the label
+   - Verify the quantity
+   ! Picked quantity agrees with the request
+   ? Is the quantity correct? | Yes: 3 | No: 1
+3. Post the material transfer | = | u | 2 | Transfer transaction | system=Oracle
+   - Post the transaction against the request
+4. Transfer the stock | = | m | 3 | Moved stock |
+   - Transfer the stock between the sub-inventories or site locations
+   - Capture the put-away by scanning the label
+5. Update the locator positions | = | u | 4 | Updated locators | system=Oracle
+   - Update the locator positions after the transfer
+
+## WHM-SCM-15-046
+in: message: Material returned from a BU site
+out: Return posted and stock reconciled
+1. Receive the returned material | = | r | 1 | Returned material with justification |
+   - Receive the material and its return justification
+2. Inspect the returned items | = | m | 2 | Inspection result |
+   - Inspect the condition
+   - Inspect whether the items can be used
+3. Post the material return | = | u | 3 | Return transaction | system=Oracle
+   - Post the return to credit the cost code of the issuing cell
+   ? Are the items serviceable? | Yes: 4 | No: 5
+4. Return the items to stock | = | m | 4,8 | Items back in stock |
+   - Transfer the serviceable items to their location
+   - Capture the location by scanning the label
+   > 6
+5. Handle the damaged or expired items | = | m | 5 | Quarantined items |
+   - Transfer the items to quarantine
+   - Request their disposal
+6. Reconcile the inventory records | = | u | 6,7 | Reconciled records | system=Oracle
+   - Update the records with the quantity actually received
+   - Record the surplus quantity
+   ! Records agree with the quantity actually received
+
+## WHM-SCM-15-047
+in: timer: Count date reached
+out: Count recorded and variances investigated
+1. Assign the counting staff | = | u | 1 | Briefed counting team |
+   - Assign the warehouse staff to the items
+   - Issue the briefing on the counting method
+2. Execute the count | = | m | 2,3 | Count results |
+   - Capture the items by scanning the labels, not by manual listing
+3. Record the results | = | u | 2 | Recorded results | system=Oracle
+   - Enter the count results
+4. Reconcile the count | = | u | 3 | Reconciled count | system=Oracle
+   - Reconcile the count by Segment and Sub-Package
+   ! Counted and recorded stock are compared by Segment and Sub-Package
+   ? Is there a variance above tolerance? | Yes: 5 | No: end
+5. Analyse the variances | = | u | 4 | Explained variances |
+   - Identify the cause of each variance above the tolerance
+   - Record the result
+
+## WHM-SCM-15-048
+in: message: Material received or moved
+out: Every movement captured and reported
+1. Attach the label at goods receipt | = | m | 1 | Labelled material |
+   - Produce the label with the agreed design and content
+   - Attach it to the material
+2. Capture the put-away | = | m | 2 | Confirmed location |
+   - Capture the label at put-away
+   - Confirm the physical location by scanning
+3. Check the material request at issue | = | m | 3 | Checked request |
+   - Capture the label at issue
+   - Check the segment and the cell on the material request
+   ! No issue without segment and cell on the request
+   ? Are segment and cell on the request? | Yes: 5 | No: 4
+4. Return the request to the requester | = | s | 3 | Stopped issue |
+   - Notify the requester that segment and cell are missing
+   > 3
+5. Capture returns to the store | = | m | 4 | Captured returns |
+   - Capture the label of material that comes back from a segment or cell
+6. Maintain labels and scanning equipment | = | m | 6,7 | Working scanners and readable labels |
+   - Test the scanners and label printers
+   - Provision offline capture for remote stores
+   - Attach a new label where the tag is damaged or missing, before the item moves
+7. Report the stock by project | = | s | 5 | Stock report |
+   - Report the stock of each project
+
+## WHM-SCM-15-049
+in: timer: Inspection date reached or incident reported
+out: Actions implemented
+1. Perform the safety inspection | = | m | 1 | Inspection |
+   - Perform the inspection of the warehouse
+   - @HSE team: Review the inspection on site
+2. Record the observations | = | u | 1 | Recorded observations |
+   - Record every observation
+   ? Is there an incident or an observation to act on? | Yes: 3 | No: end
+3. Analyse the incident | = | u | 2 | Investigation result |
+   - Identify the cause of the incident
+4. Deploy corrective actions | = | u | 2 | Corrective actions |
+   - Define the corrective actions
+   - Deploy the corrective actions
+5. Deploy preventive measures | = | u | 2 | Preventive measures |
+   - Define the measures that prevent a repetition
+   - Deploy the preventive measures
+
+## INM-SCM-15-050
+in: message: Inventory organization needed or changed
+out: Inventory organization accurate
+1. Create the inventory organization | = | u | 1 | Inventory organization | system=Oracle
+   - Define the organization structure of the BU site
+   - @Corporate Master data team: Create or update the structure
+2. Define the storage locations | = | u | 2 | Sub-inventories and locators | system=Oracle
+   - Define the sub-inventory locations
+   - Define the locator hierarchy
+3. Define the item parameters | = | u | 3 | BU item parameters | system=Oracle
+   - Enter the master data parameters of BU-specific materials
+4. Maintain the storage categories | = | u | 4 | Storage categories |
+   - Assign raw materials, spare parts, consumables and hazardous items
+5. Process master data changes | = | u | 5 | Changed master data |
+   - Request the change
+   - @Central IT and ERP team: Deploy the change
+6. Review the structure periodically | = | u | 6 | Reviewed structure |
+   - Review the inventory organization structure for accuracy
+   ? Is the structure accurate? | Yes: end | No: 5
+
+## INM-SCM-15-051
+in: message: Item creation request received
+out: Item validated or request returned
+1. Receive the item creation request | = | r | 1 | Item request |
+   - @Requesting team: Submit the item request
+   - Receive requests of operations, maintenance and procurement
+2. Validate the item specification | = | u | 2 | Validated specification |
+   - Check the specification of the item
+3. Check for existing codes | = | u | 2 | Duplicate check |
+   - Compare the item with the existing codes
+   ! No second code for an item that already exists
+   ? Is the item new? | Yes: 5 | No: 4
+4. Return the request with the existing code | = | s | + | Existing item code |
+   - Notify the requester of the code to use
+   > end
+5. Confirm the accuracy of the master data | = | u | 3 | Accurate item data |
+   - Check the item data
+   - @SCM performance and governance: Confirm the item data
+
+## INM-SCM-15-052
+in: message: Label structure needed or changed
+out: Label structure released and controlled
+1. Define the identification code structure | = | u | 1 | Code structure |
+   - Define what the code holds: item, batch or lot, receipt and reservation
+2. Reconcile the structure with the master data | = | u | 3 | Aligned structure |
+   - Compare the structure with the item master
+   - Compare the structure with the package coding
+3. Develop the generation logic | ERP team | u | 2 | Generation logic | system=ERP
+   - @=: Define the rules of the generation
+   - Develop the logic in the ERP
+4. Test the labels | = | u | 4 | Test result |
+   - Check for duplicates and orphan codes
+   - Check for unreadable labels and labels made outside the system
+   ! No duplicate, orphan or unreadable code
+   ? Are the labels correct? | Yes: 5 | No: 3
+5. Release the structure | = | u | 5 | Released structure |
+   - Prepare a migration plan when renumbering is involved
+   - Release the change in a controlled way
+
+## INM-SCM-15-053
+in: timer: Inventory planning cycle
+out: Inventory targets and actions updated
+1. Forecast the demand from the Wave plan | = | u | 1 | Forward demand |
+   - Calculate the forward demand from the Wave plan
+2. Define the inventory targets | = | u | 2 | Target per material |
+   - Calculate the peak wave demand plus the agreed buffer
+   - Enter the target of each material
+3. Evaluate the holding cost | = | u | 3 | Cost evaluation |
+   - Compare the holding cost with the cost of a segment that fails to open
+4. Update the targets with the wave profile | = | u | 4 | Updated targets |
+   - Review the wave profile through the project lifecycle
+   - Update the targets that changed
+5. Review slow-moving and obsolete stock | = | u | 5 | Stock to dispose of |
+   - Identify slow-moving and obsolete stock
+   - Request its disposal when required
+6. Analyse recurring adjustments | = | u | 8 | Root causes |
+   - Analyse the adjustments by cause, location and package type
+   - Identify the root cause
+7. Define the optimization actions | = | u | 6 | Recommended actions |
+   - Prepare actions for redistribution, return or reduction
+8. Report the inventory health | = | s | 7 | Monthly inventory report |
+   - Report turns and aging every month
+
+## INM-SCM-15-054
+in: timer: Replenishment planning cycle
+out: Replenishment requisitions generated
+1. Calculate the safety stock | = | u | 4 | Safety stock |
+   - Analyse the variability of the lead times
+   - Calculate the safety stock
+2. Define the minimum and maximum | = | u | 1 | Min and max plans | system=Oracle
+   - Enter the minimum and the maximum of each item
+   ? Is the material linked to a segment? | Yes: 3 | No: 4
+3. Generate requisitions from the wave demand | = | u | 2 | Replenishment requisitions | system=Oracle
+   - Generate the requisitions from the wave demand profile
+   > 5
+4. Run the re-order point replenishment | = | y | 3 | Re-order point requisitions | system=Oracle
+   - Run the re-order point for consumables that are not tied to a segment
+5. Review the generated requisitions | = | u | + | Reviewed requisitions | system=Oracle
+   - Check the quantities before the requisitions are submitted
+
+## INM-SCM-15-055
+in: timer: Spare parts planning cycle
+out: Spare parts packages adjusted
+1. Forecast the spares demand | = | u | 1 | Spares demand |
+   - Collect the fleet register
+   - Collect the maintenance plan
+   - Calculate the demand for spares
+2. Consolidate the spares into packages | = | u | 2 | Spares packages |
+   - Consolidate the spares by equipment family and OEM
+3. Define the inventory policy per package | = | b | 3 | Policy per package |
+   - Assign critical, insurance, consumable or order when needed
+4. Review the actual consumption | = | u | 4 | Consumption review |
+   - Compare the consumption with the maintenance plan
+   ? Does the package need a change? | Yes: 5 | No: end
+5. Update the package | = | u | 4 | Updated package |
+   - Update the content and the quantities of the package
+
+## INM-SCM-15-056
+in: message: Inventory discrepancy identified
+out: Adjustment posted, reconciled and archived
+1. Identify the discrepancy | = | u | 1 | Discrepancy |
+   - Identify damaged goods, write-offs and over or under receipts
+2. Prepare the adjustment | = | u | 2 | Adjustment documents |
+   - Record the justification
+   - Attach the supporting evidence
+3. Approve the adjustment | DoA | u | 3 | Approval decision |
+   - Review the justification and the evidence
+   ! Approval follows the delegation of authority matrix
+   ? Is the adjustment approved? | Yes: 4 | No: 2
+4. Post the adjustment | = | u | 4 | Miscellaneous transaction | system=Oracle
+   - Post the receipt, issue or adjustment
+5. Reconcile with the financial records | = | u | 5 | Reconciled records |
+   - Compare the adjusted inventory with the cost center records
+6. Archive the documentation | = | u | 6 | Archived documents |
+   - Archive the documents for the audit trail
+
+## INM-SCM-15-057
+in: message: Transfer order request received
+out: Transfer Order closed
+1. Receive the transfer request | = | r | 1 | Transfer request |
+   - Receive the request between BU sites or storage locations
+2. Validate the stock at the source | = | u | 2 | Validated stock | system=Oracle
+   - Check the available stock at the source location
+   ? Is the stock available? | Yes: 4 | No: 3
+3. Notify the requester | = | s | + | Notice of missing stock |
+   - Notify the requester that the stock is not available
+   > end
+4. Create the Transfer Order | = | u | 3 | Transfer Order | system=Oracle
+   - Create the outbound order
+   - Create the inbound order
+5. Reconcile the transfer records | = | u | 4 | Reconciled transfer | system=Oracle
+   - Compare the quantity sent with the quantity received
+   ! Sent and received quantities agree
+6. Close the Transfer Order | = | u | 4 | Closed Transfer Order | system=Oracle
+   - Close the order
+
+## INM-SCM-15-058
+in: timer: Count planning cycle
+out: Count closed and accuracy reported
+1. Run the ABC analysis | = | u | 1 | Item classes |
+   - Run the analysis to classify the items
+2. Prepare the count schedule | = | u | 2 | Count schedule |
+   - Schedule the counts by sub-inventory and item category
+3. Generate the count requests | = | u | 3 | Count requests | system=Oracle
+   - Generate the requests for the designated locations
+4. Record the count results | = | u | 4 | Recorded results | system=Oracle
+   - Collect the results of the physical count
+   - Enter the results
+5. Reconcile the count | = | u | 5,6 | Variances | system=Oracle
+   - Compare the counted stock with the system records
+   - Identify the variances above the tolerance
+   ? Is there a variance above tolerance? | Yes: 6 | No: 7
+6. Approve the count adjustment | DoA | u | 7 | Approved adjustment |
+   - Review the variance and the adjustment
+   ! Approval follows the delegation of authority matrix
+7. Close the count | = | u | 8 | Closed count | system=Oracle
+   - Close the cycle count
+   - Update the inventory records
+8. Report the count accuracy | = | s | 9 | Accuracy metrics |
+   - Report the accuracy metrics of the count
+
+## LGM-SCM-15-059
+in: message: Movement request received
+out: Schedule issued and transfer log updated
+1. Receive the movement requests | = | r | 1 | Movement requests | system=OTM
+   - Receive the requests through OTM
+2. Check the request against the segment | = | u | 2 | Checked request | system=OTM
+   - Check the segment the request serves
+   - Check the wave date
+3. Plan the movements | = | u | 3,4 | Movement plan | system=OTM
+   - Compare the requests with the fleet availability and the wave calendar
+   - Consolidate movements that go to the same segment in the same wave
+4. Confirm the receiving end | = | u | 5 | Confirmed site |
+   - Confirm the access and the permits
+   - Confirm the offloading
+   ! Access, permits and offloading are confirmed before the vehicle leaves
+   ? Is the receiving end ready? | Yes: 5 | No: 3
+5. Issue the schedule | = | s | 6 | Movement schedule |
+   - Issue the schedule
+6. Update the transfer log | = | u | 6 | Transfer log |
+   - Record the scheduled movements
+
+## LGM-SCM-15-060
+in: message: Import purchase order confirmed
+out: Shipment cleared and delivered
+1. Receive the Import Purchase Order | = | r | 1 | Import PO with wave date |
+   - Receive the PO confirmation
+   - Check the wave date the shipment must serve
+2. Assign the customs clearance agent | = | u | 2 | Assigned agent | partner=Customs clearance agent
+   - Assign the agent for the shipment
+   ? Is it an ex-works shipment? | Yes: 3 | No: 4
+3. Manage the collection at the supplier origin | = | u | 4 | Collected shipment |
+   - Schedule the collection
+   - Schedule the transport from the origin
+4. Track the customs clearance | = | u | 5 | Clearance status | partner=Customs clearance agent
+   - Track the clearance against the delivery schedule
+   - Report the progress
+5. Process the clearance invoices | = | u | 3 | Processed invoices |
+   - Process the customs DoA
+   - Process the handling and transportation invoices
+
+## LGM-SCM-15-061
+in: message: Movement request received
+out: Job executed and cost allocated
+1. Receive the movement requests | = | r | 1 | Movement requests | system=OTM
+   - Receive the requests through OTM
+2. Assign the vehicle | = | u | 2 | Assigned vehicle | system=OTM
+   - Select the best vehicle for the requests
+   ? Is the own fleet available? | Yes: 4 | No: 3
+3. Assign the job to the 3PL partner | = | s | 6 | 3PL job | partner=3PL partner; system=OTM
+   - Send the job to the 3PL partner
+4. Obtain the road permit | = | u | 3 | Road permit |
+   - Check whether a permit is required
+   - Obtain the permit
+5. Confirm the pickup and drop-off | = | u | 4 | Confirmed parties |
+   - Confirm the responsible parties at the segment location
+6. Transport the load | = | m | 5,7 | Completed job |
+   - Execute the job
+   - Resolve delays, damages and discrepancies
+7. Allocate the cost | = | u | 5 | Allocated cost | system=OTM
+   - Allocate the cost to the segment cost code
+
+## LGM-SCM-15-062
+in: message: Delivery due at the site
+out: Receipt confirmed and log updated
+1. Confirm the site readiness | = | u | 1 | Ready site |
+   - Confirm the access and the offloading equipment
+   - Confirm who signs at the site
+   ? Is the site ready? | Yes: 2 | No: 1
+2. Schedule the deliveries | = | u | 2 | Delivery sequence |
+   - Schedule the deliveries around working hours and congestion
+3. Manage the last leg | = | m | 3 | Delivered load |
+   - Transport the load where the road is unpaved or access is difficult
+4. Obtain the signed delivery note | = | u | 4 | Signed delivery note |
+   - @Site receiver: Sign the delivery note
+   - Record the note against the segment it served
+   ! Every delivery has a note signed by the receiver
+   ? Was the delivery accepted? | Yes: 6 | No: 5
+5. Resolve the rejected delivery | = | u | 5 | Resolved delivery |
+   - Identify whether the delivery is rejected or misdirected
+   - Resolve it with the site
+6. Update the central transfer log | = | u | 6 | Transfer log |
+   - Record the outbound movement
+
+## LGM-SCM-15-063
+in: timer: Month end
+out: Logistics charges invoiced and reconciled
+1. Generate the trip allocation | = | u | 1 | Monthly trip allocation |
+   - Allocate the monthly trips to each segment as per the SLA
+2. Confirm the trips with the projects | = | u | 2 | Confirmed trips |
+   - Send the trips to the projects
+   - @Project: Confirm the trips of the segment
+   ? Are the trips confirmed? | Yes: 3 | No: 1
+3. Create the monthly invoice | = | u | 3 | Monthly invoice |
+   - Create the invoice of each segment or service requester
+4. Reconcile the partner accounts | = | u | 4 | Reconciled accounts | partner=Shipping lines, clearing agents and 3PL
+   - Reconcile with the shipping lines
+   - Reconcile with the customs clearing agents and 3PL transporters
+5. Resolve the open differences | = | u | + | Closed differences |
+   - Resolve the differences found in the reconciliation
+
+## LGM-SCM-15-064
+in: conditional: Permit required or due for renewal
+out: Permit valid and compliance confirmed
+1. Identify the need for a TGA permit | = | u | 1 | Permit need |
+   - Identify equipment, materials or activities that need a permit
+2. Submit the permit application | = | s | 2 | Permit application | partner=TGA
+   - Prepare the application with the required documents
+   - Submit the application
+3. Track the permit status | = | u | 3 | Permit decision | partner=TGA
+   - Track the approval
+   - Track the renewal deadline
+   ? Is the permit granted? | Yes: 4 | No: 2
+4. Update the permit register | = | u | 4 | Permit register |
+   - Record the active permit and its validity
+5. Perform the compliance checks | = | u | 6 | Check result |
+   - Check the operation against the TGA requirements
+   ! Every permit in use is valid
+   ? Is everything compliant? | Yes: 7 | No: 6
+6. Report the non-compliance | = | u | 7 | Corrective action |
+   - Report the non-compliance issue
+   - Develop the corrective action
+7. Maintain the regulatory guidance | = | u | 5,8 | Guidance | partner=TGA
+   - Confirm the requirements with the regulatory authorities
+   - Issue guidance on the regulatory obligations
+
+## LGM-SCM-15-065
+in: timer: Fleet review cycle
+out: Fleet compliant and available
+1. Track the renewals of the fleet | = | u | 1 | Renewal status |
+   - Track registrations and inspections
+   - Track insurance renewals
+2. Check the drivers | = | u | 5 | Driver check |
+   - Check the competency and the fitness
+   - Check the licence class and its validity
+3. Schedule the preventive maintenance | = | u | 2 | Maintenance schedule |
+   - Schedule the maintenance around the wave schedule
+   - @R&M team: Perform the preventive maintenance
+   ? Is there a breakdown or an incident? | Breakdown: 4 | Incident: 5 | None: 7
+4. Handle the vehicle breakdown | = | u | 3 | Recovered or replaced vehicle |
+   - Handle the recovery of the vehicle
+   - Provision a replacement
+   > 7
+5. Report the road incident | = | s | 4 | Incident report | partner=Authorities
+   - Report the incident to the relevant authorities
+   - Report the incident to HSE
+6. Review the incident with the committee | Incident Investigation Committee | u | 6 | Investigation result |
+   - @=: Submit the facts of the incident
+   - Analyse the incident
+7. Manage the disposal and replacement | = | u | 7 | Fleet replacement |
+   - Identify vehicles at the end of their service life
+   - Process their disposal and replacement
+
+## FLM-SCM-15-066
+in: message: Project documentation received
+out: Fuel demand approved by the client
+1. Receive the project documentation | = | r | 1 | Project documents and equipment histogram |
+   - @Project: Send the documentation and the equipment histogram
+   - Check that both are received
+2. Forecast the fuel demand | = | u | 2 | Fuel demand forecast |
+   - Calculate the demand for the full duration of the project
+3. Submit the forecast to the BUs | = | s | 3 | Submitted forecast |
+   - Submit the forecasted quantities
+4. Approve the forecast | Business unit | u | 3 | Approved quantities |
+   - Review the forecasted quantities
+   ? Are the quantities approved? | Yes: 5 | No: 2
+5. Prepare the client letter | = | u | 4 | Client letter |
+   - Prepare the letter
+   - @Business unit: Review the letter
+6. Receive the approved letter | = | r | 5 | Approved client letter | partner=Client
+   - Receive the approved letter from the client
+
+## FLM-SCM-15-067
+in: message: Approved client letter received
+out: Quota and supplying plant confirmed
+1. Register the client letter | = | u | 1 | Registration | partner=TAQA; system=TAQA website
+   - Register the letter on the TAQA website
+2. Receive the TAQA approval | = | r | 2 | TAQA license | partner=TAQA
+   - Receive the decision and the license
+   ? Is it approved? | Yes: 3 | No: 1
+3. Submit the documents to ARAMCO | = | s | 2 | Submitted documents | partner=ARAMCO
+   - Submit the client letter
+   - Submit the TAQA license
+4. Obtain the quota approval | = | r | 3 | Approved quota and supplying plant | partner=ARAMCO
+   - Receive the approved quota
+   - Record the fuel supplying plant
+5. Notify the project of the quota | = | s | + | Quota notice |
+   - Send the quota and the supplying plant to the project
+
+## FLM-SCM-15-068
+in: message: Fuel required at a project site
+out: Fuel stored and recorded
+1. Mobilise the storage tanks and tankers | = | m | 1 | Tanks and tankers on site |
+   - Mobilise the fuel storage tanks
+   - Mobilise the mobile tankers
+2. Create the PR and PO | = | u | 2 | Purchase order | system=Oracle
+   - Create the PR and the PO under EBU for the fuel supplier
+3. Process the advance payment | = | u | 3 | Advance payment | partner=Fuel supplier
+   - Process the advance payment against the PO
+4. Inspect the fuel quality | = | m | 4 | Quality result | partner=Fuel supplier
+   - Test the fuel before it is received
+   ! Fuel enters the tank only after the quality check
+   ? Is the quality accepted? | Yes: 6 | No: 5
+5. Return the fuel | = | s | 5 | Returned fuel | partner=Fuel supplier
+   - Return the fuel that failed the check
+   > 4
+6. Receive the fuel in the storage tanks | = | m | 4 | Received quantity |
+   - Transfer the fuel into the storage tanks
+   - Measure the physical quantity
+7. Record the receipt | = | u | 6 | GRN and FMS record | system=FMS and Oracle
+   - Record the GRN and the delivery note
+   - Record the physical quantity received
+
+## FLM-SCM-15-069
+in: message: Approved quarterly PO received
+out: Monthly Fuel Dispense Report issued
+1. Receive the approved POs | = | r | 1 | Approved POs |
+   - @Business unit or project: Send the approved PO every quarter
+   - Register the PO
+2. Transfer fuel to the mobile tanker | = | m | 2 | Loaded tanker |
+   - Transfer the fuel from the storage tank
+3. Record the tanker movement | = | u | 2 | Movement record | system=FMS
+   - Record the movement in FMS
+4. Deliver the fuel to the equipment | = | m | 3 | Dispensed fuel |
+   - Transfer the fuel to the equipment
+5. Record the dispensed quantity | = | u | 3 | Dispensing record | system=FMS
+   - Record quantity, date and time
+   - Assign the record to the BU or project segment
+   ! Every dispensing is recorded with quantity, date and time
+6. Create the monthly Fuel Dispense Report | = | u | 4 | Fuel Dispense Report |
+   - Consolidate the records of the month
+   - Create the report
+
+## FLM-SCM-15-070
+in: message: Monthly Fuel Dispense Report ready
+out: Sales invoice created
+1. Submit the dispensed quantities | = | s | 1 | Dispensed quantities report |
+   - Send the report to each BU
+2. Review the dispensed quantities | Business unit | u | 1 | Review result |
+   - Compare the report with the own records
+   ? Are the quantities approved? | Yes: 4 | No: 3
+3. Reconcile the discrepancies | = | u | 2 | Reconciled quantities |
+   - Compare the records of both sides
+   - Update the report
+   > 1
+4. Submit the GRN quantity | Business unit | s | 3 | GRN quantity |
+   - Send the GRN quantity to EBU
+5. Create the sales order | = | u | 4 | Sales order |
+   - Create the sales order against the GRN quantity
+6. Create the sales invoice | = | u | 4,5 | Sales invoice |
+   - Create the invoice against the sales order
+   ! Invoice, sales order and GRN quantity agree
+
+## FLM-SCM-15-071
+in: timer: Month end
+out: Fuel records audited and reported
+1. Compare manual records with FMS | = | u | 1 | Record comparison | system=FMS
+   - Compare the manual records with the FMS records
+   ! The difference is within the agreed tolerance
+   ? Is the difference within tolerance? | Yes: 4 | No: 2
+2. Report the discrepancy to management | = | s | 2 | Discrepancy report |
+   - Report the discrepancy
+3. Resolve the FMS discrepancy | = | u | 3 | Corrected FMS record | partner=FMS service provider; system=FMS
+   - Resolve the discrepancy with the service provider
+4. Monitor the received and issued quantities | = | u | 4 | Monthly quantities |
+   - Consolidate the quantities received
+   - Consolidate the quantities issued to each BU or project
+5. Close the remaining quantities | = | u | 5 | Closed POs |
+   - Identify POs with an open delivery quantity
+   - Close the quantities and the POs
+
+## SPG-SCM-15-072
+in: conditional: Review date reached or change triggered
+out: Policies current, published and followed
+1. Review the policy set | = | u | 1,6 | Review result |
+   - Review the policies and procedures on cycle or when a change is triggered
+   - Check the package lifecycle policy
+2. Update the Delegation of Authority matrix | = | u | 2 | Current matrix |
+   - Update the matrix by value, category, package and entity
+3. Update the RACI | = | u | 3 | Current RACI |
+   - Confirm the responsibilities with central SCM, Corporate BFs, Estimating, Planning, Construction and Commercial
+4. Verify the system approval hierarchies | = | u | 4 | Verified hierarchies |
+   - Compare the hierarchies in the system with the approved matrix
+   ! System hierarchies match the approved matrix
+5. Prepare the procedure | = | u | 5 | Draft procedure |
+   - Prepare the draft with its version
+6. Approve the procedure | DoA | u | 5 | Approval decision |
+   - Review the draft
+   ? Is the procedure approved? | Yes: 7 | No: 5
+7. Publish the procedure | = | s | 5 | Published procedure |
+   - Publish the approved version
+   - Schedule the training of the people concerned
+8. Provision the approvers with information | = | u | 7 | Information for the approver |
+   - Provision the reference price, the risk flag and the competition status
+9. Monitor the compliance | = | u | 8 | Compliance position |
+   - Monitor the package coverage and the lifecycle compliance
+   - Measure how often exceptions are used
+
+## SPG-SCM-15-073
+in: conditional: Package type library to build or extend
+out: Package type library approved and current
+1. Create the first list of package types | = | u | 1 | Draft list |
+   - Create the list from the VBOQ and the item master
+   - Record the library as the reference once it exists
+2. Review the draft with the buyers and technical team | = | u | 2 | Reviewed list |
+   - @Category buyers and technical team: Review the draft
+   - Close the entries that are not a package
+3. Define each package type | = | u | 3 | Described package types |
+   - Define what it covers, its unit of measure and its specification basis
+   - Record who can supply it and the typical lead time
+   - Record where it usually goes wrong
+4. Develop the playbook | = | u | 4 | Playbook per type |
+   - Define how it is sourced and what is evaluated
+   - Define the contract model and the negotiation levers
+5. Assign the owner of each type | = | u | 5 | Named owners |
+   - Assign one named owner per package type
+6. Approve the package type | Package type owner | u | 5 | Approved type or change |
+   - Review the proposed type or change
+   ! Only the owner approves a change
+   ? Is it approved? | Yes: 7 | No: 3
+7. Review the type after packages close | = | u | 6 | Corrections |
+   - Compare the type with the actual results
+8. Update the package type master | = | u | 7 | Updated master |
+   - Record actual prices and lead times
+   - Record the lessons
+
+## SPG-SCM-15-074
+in: message: New need raised
+out: Package coded and owned
+1. Assign the category of the need | = | b | 1 | Category |
+   - Assign Direct, Indirect Material, Indirect Service or Asset
+   ! Every need is classified before anything else happens
+2. Select the package type | = | u | 2 | Package type |
+   - Select the type from the library
+   ? Does a type fit? | Yes: 4 | No: 3
+3. Request a new package type | = | s | 2 | Request to the library owner |
+   - Send the need to the library owner
+   - @Library owner: Review the request
+   > 2
+4. Generate the Package ID | = | u | 3 | Package ID |
+   - Generate the ID in the system, never by hand
+5. Assign the line item coding | = | u | 4 | Coded line items |
+   - Assign the coding of the line items
+   - Check it against CSI, the item master and the expenditure types
+6. Record the owner of the package | = | u | 5 | Owner and accountable person |
+   - Record the project or domain that owns the package
+   - Record who is accountable
+7. Check the coding chain | = | u | 6 | Checked coding chain |
+   - Check the coding chain periodically
+   - Resolve a break before it spreads
+
+## SPG-SCM-15-075
+in: message: Item creation request received
+out: One approved item code published
+1. Receive the item creation request | = | r | 1 | Item request |
+   - @BU Inventory control team: Submit the request
+   - Receive the request
+2. Check the specification | = | u | 2 | Checked specification |
+   - Check the specification of the item
+   - Check that the item does not exist under another code
+   ! One code, one item
+   ? Is the item new? | Yes: 4 | No: 3
+3. Return the request | = | s | 5 | Refused code |
+   - Return the request with the existing code
+   - Return any material code that is not in the item master
+   > end
+4. Create the item code | = | u | 3,8 | New item code | system=Oracle
+   - Create the code with UOM, category and stocking rules
+   - Enter the minimum and maximum levels
+5. Validate the new code | = | u | 3 | Validated code | system=Oracle
+   - Check that all attributes are complete
+6. Assign the item to the organizations | = | u | 6,9 | Assigned item | system=Oracle
+   - Assign the item to its BU and inventory organizations
+   - Assign the item to the sub-inventories
+7. Publish the approved code | = | s | 4 | Published code |
+   - Publish the code to the package type library and the VBOQ
+8. Archive the approval records | = | u | 7,10 | Archived records |
+   - Maintain the accuracy of the item data
+   - Archive the creation documents and the approvals
+
+## SPG-SCM-15-076
+in: timer: Lead time review cycle
+out: Committed lead times published
+1. Measure the actual lead times | = | u | 1 | Measured lead times |
+   - Collect the dates from requisition to delivery
+   - Calculate the lead time per package type
+2. Compare measured and published lead times | = | u | 4 | Deviations |
+   - Compare the measured performance with the published lead time
+   ? Does the published lead time still hold? | Yes: 5 | No: 3
+3. Define the committed lead time | = | u | 4 | Revised lead time |
+   - Define the new lead time from the measured performance
+4. Publish the committed lead time | = | s | 2 | SLA in the Service Catalogue |
+   - Publish the lead time as an SLA
+5. Provision the SLA to planning | = | u | 3 | SLA available to planning |
+   - Provision the SLA so that wave and package feasibility is validated automatically
+   - @Planning: Validate the wave plan against the SLA
+
+## SPG-SCM-15-077
+in: timer: Performance reporting cycle
+out: Performance reported and actions started
+1. Collect the performance data | = | u | 1 | Performance data |
+   - Collect the KPI data of the SCM activities
+2. Monitor the KPIs against the targets | = | u | 1 | KPI position |
+   - Compare each KPI with its target
+   ? Are the targets met? | Yes: 4 | No: 3
+3. Define the improvement actions | = | u | 2 | Improvement actions |
+   - Define the actions with their owners
+   - Track the actions
+4. Prepare the cycle time and reliability report | = | u | 3 | Cycle time and delivery reliability report |
+   - Prepare the SCM cycle times
+   - Prepare the delivery reliability
+5. Prepare the consumption variance report | = | u | 4 | Planned versus consumed report |
+   - Compare planned with consumed quantities by material category
+6. Issue the performance reports | = | s | + | Issued reports |
+   - Send the reports to the SCM management
+
+## SPG-SCM-15-078
+in: timer: Spend reporting cycle
+out: Spend reports issued
+1. Consolidate the departmental spend | = | u | 1 | Consolidated spend |
+   - Collect the corporate spend of the departments
+   - Consolidate it for budget and audit
+2. Prepare the BU spend report | = | u | 2 | BU spend report |
+   - Prepare the report of each BU with the Corporate level
+3. Prepare the segment and project report | = | u | 3 | Segment and project report |
+   - Prepare the spend by segment
+   - Prepare the spend by project
+4. Compare the actuals with the library rates | = | u | 4 | Rate comparison |
+   - Compare the actual rate with the Standard library rate by material category
+5. Prepare the Package Coverage report | = | u | 5 | Package Coverage report |
+   - Calculate the package coverage by value
+   - Report the Non-Package spend with its reasons
+6. Issue the spend reports | = | s | + | Issued reports |
+   - Send the reports to their recipients
+
+## SPG-SCM-15-079
+in: message: Requisition without an approved package
+out: Non-Package spend reported and corrected
+1. Identify the non-package requisition | = | u | 1 | Non-package requisition |
+   - Identify requisitions that belong to no approved package
+2. Record the reason | = | u | 2 | Reason code |
+   - Record scope change, planning gap, engineering delay, supplier failure or emergency
+3. Submit the requisition for approval | = | s | 3 | Request with reason |
+   - Submit the requisition with the reason recorded against the requester
+4. Approve the non-package purchase | DoA | u | 3 | Approval decision |
+   - Review the reason
+   ? Is the purchase approved? | Yes: 6 | No: 5
+5. Return the requisition to the requester | = | s | + | Returned requisition |
+   - Notify the requester of the decision
+6. Analyse the root cause | = | u | 4 | Root cause and responsible function |
+   - Identify the root cause
+   - Assign the responsible function
+7. Report the Non-Package spend | = | s | 5 | Spend report and corrections |
+   - Report the spend by value
+   - Submit the corrections to package planning
+
+## SPG-SCM-15-080
+in: timer: Risk review cycle
+out: Risks mitigated and contingency in place
+1. Identify the supply chain risks | = | u | 1 | Risk list |
+   - Identify the risks
+2. Assess the risks | = | u | 1,6 | Assessed risks |
+   - Assess each risk at package level
+   - Check single-source exposure and market concentration per Package Type
+3. Validate the wave plan feasibility | = | u | 2 | Feasibility result |
+   - Compare the wave plan with the registered procurement lead times
+   ! Feasibility is confirmed before the wave plan is released
+   ? Is the wave plan feasible? | Yes: 4 | No: 1
+4. Develop the mitigation plans | = | u | 3 | Mitigation plans |
+   - Develop a plan for each relevant risk
+5. Develop the contingency plans | = | u | 4 | Contingency plans |
+   - Develop the plan for materials
+   - Develop the plan for the continuity of operations
+6. Maintain the buffer levels | = | u | 5 | Buffer levels |
+   - Analyse the measured lead-time variability
+   - Update the buffer of each category
+7. Update the risk register | = | u | 6 | Risk register |
+   - Record the current risks at package level
+
+## SPG-SCM-15-081
+in: timer: Compliance review plan
+out: Findings closed and status reported
+1. Plan the compliance reviews | = | u | 1 | Review plan |
+   - Schedule the reviews of sites and warehouses
+2. Perform the compliance review | = | u | 1 | Findings |
+   - Perform the review on site
+   - Record the findings
+3. Manage the audit requests | = | u | 2 | Audit evidence | partner=External auditor
+   - Receive internal and external audit requests
+   - Collect the evidence and submit it
+4. Analyse breaches and conflicts of interest | = | u | 4 | Investigation result |
+   - Analyse policy breaches
+   - Analyse declared conflicts of interest
+5. Track the audit findings | = | u | 3 | CAPA status |
+   - Track each finding against its agreed CAPA plan
+   ! A non-conformance is closed against its CAPA plan only
+   ? Is the finding closed? | Yes: 6 | No: 5
+6. Report the compliance status | = | s | 5 | Compliance report |
+   - Report the status to corporate governance
+
+## SPG-SCM-15-082
+in: timer: Improvement cycle
+out: Proven practice standardised
+1. Maintain the process architecture | = | u | 1 | Process architecture and register |
+   - Update the end-to-end process architecture
+   - Update the process register
+2. Compare the process performance | = | u | 2 | Benchmark |
+   - Compare the performance internally
+   - Compare it with standards and references
+3. Identify the constraints | = | u | 3 | Improvement opportunities |
+   - Identify waste and rework
+   - Identify cycle-time constraints
+4. Define the improvement initiative | = | u | 4 | Initiative with benefit case |
+   - Calculate the benefit case
+   - Define the initiative
+5. Deploy the initiative | = | u | 4 | Deployed initiative |
+   - Deploy the initiative
+   ? Is the benefit confirmed? | Yes: 6 | No: 3
+6. Publish the proven practice | = | s | 5 | Group standard |
+   - Publish the practice as standard across the group

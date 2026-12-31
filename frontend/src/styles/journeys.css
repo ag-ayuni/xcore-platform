@@ -1,0 +1,554 @@
+/* ------------------------------------------------------------------ guided journeys: the player */
+.jy-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.jy-choice > button {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.jy-choice > button:hover {
+  border-color: var(--accent);
+}
+.jy-choice > button.is-on {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary),
+    var(--shadow);
+}
+.jy-choice__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(140deg, var(--l3), color-mix(in srgb, var(--l3) 60%, #3a2205));
+  color: #fff;
+}
+.jy-choice__icon.is-people {
+  background: linear-gradient(140deg, var(--l2), color-mix(in srgb, var(--l2) 60%, #1a0b3a));
+}
+.jy-choice__icon.is-organization {
+  background: linear-gradient(140deg, var(--l1), color-mix(in srgb, var(--l1) 55%, #06202c));
+}
+.jy-choice strong {
+  display: block;
+  font-size: 15.5px;
+}
+.jy-choice span > span {
+  display: block;
+  margin: 2px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.jy-choice small {
+  color: var(--accent);
+  font-weight: 600;
+}
+.jy-player {
+  display: flex;
+  scroll-margin-top: 10px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.jy-player:focus {
+  outline: none;
+}
+.jy-player:fullscreen {
+  height: 100vh;
+  overflow: auto;
+  border-radius: 0;
+}
+
+/* the way: parts with their steps */
+.jy-rail {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jy-rail li {
+  flex-basis: 0;
+  min-width: 0;
+}
+.jy-rail li > span {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jy-rail li.is-now > span {
+  color: var(--text);
+}
+.jy-rail li > div {
+  display: flex;
+  gap: 4px;
+}
+.jy-rail button {
+  position: relative;
+  flex: 1;
+  height: 26px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--off) 17%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.jy-rail button:hover {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.jy-rail button:focus-visible {
+  box-shadow: var(--ring);
+}
+.jy-rail button i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.jy-rail button b {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+.jy-rail .is-now {
+  color: var(--text);
+}
+.jy-rail button.is-now {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.jy-rail button.is-done {
+  color: var(--ok);
+}
+.jy-rail button.is-done i {
+  background: var(--ok-bg);
+}
+
+.jy-caption {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-height: 74px;
+  animation: jy-rise 0.4s ease-out;
+}
+.jy-caption__n {
+  flex: none;
+  min-width: 62px;
+  color: var(--accent);
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.jy-caption__n small {
+  color: var(--muted);
+  font-size: 15px;
+}
+.jy-caption h3 {
+  font-size: 20px;
+}
+.jy-caption p {
+  max-width: 900px;
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.jy-room {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.jy-player:fullscreen .jy-room {
+  flex: 1;
+  min-height: 300px;
+}
+.jy-stage {
+  position: relative;
+  flex: none;
+  left: 50%;
+  transform-origin: 0 0;
+}
+.jy-live {
+  position: relative;
+  width: 100%;
+  height: clamp(540px, calc(100vh - 335px), 780px);
+}
+.jy-player:fullscreen .jy-live {
+  height: 100%;
+}
+.jy-live .org-stage {
+  height: 100%;
+}
+.jy-live .org-work {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.jy-live .org-notes {
+  display: none;
+}
+.jy-shield {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  cursor: default;
+}
+
+.jy-cover {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: color-mix(in srgb, var(--l0) 62%, rgb(4 14 26 / 78%));
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+[data-theme='dark'] .jy-cover {
+  background: rgb(6 13 26 / 84%);
+}
+.jy-cover > span {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b3d66;
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 18%);
+  animation: jy-beat 2.2s ease-in-out infinite;
+}
+.jy-cover > strong {
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 23px;
+}
+.jy-cover small {
+  opacity: 0.85;
+}
+.jy-cover.is-over {
+  cursor: default;
+}
+.jy-cover.is-over > span {
+  background: #15803d;
+  color: #fff;
+  animation: jy-pop 0.5s;
+}
+.jy-cover__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.jy-cover__go .btn {
+  background: #fff;
+  border-color: #fff;
+  color: #0b3d66;
+}
+.jy-cover__go .btn--ghost {
+  background: transparent;
+  color: #fff;
+}
+
+.jy-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.jy-controls .icon-btn:disabled {
+  opacity: 0.35;
+}
+.jy-play {
+  min-width: 96px;
+  justify-content: center;
+}
+.jy-seek,
+.jy-time {
+  flex: 1 1 140px;
+  max-width: 340px;
+}
+.jy-time {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--off) 25%, transparent);
+}
+.jy-time i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.jy-seek {
+  height: 18px;
+  margin: 0;
+  background: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.jy-try {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-controls__end {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* the pointer */
+.jy-pointer {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  transition: transform 0.62s cubic-bezier(0.45, 0.05, 0.25, 1);
+  pointer-events: none;
+}
+.jy-pointer svg {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  fill: #0f1f33;
+  stroke: #fff;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
+  transition: transform 0.12s;
+}
+.jy-pointer.is-down svg {
+  transform: scale(0.84);
+}
+.jy-pointer i {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+}
+.jy-pointer.is-down i {
+  animation: jy-ring 0.55s ease-out;
+}
+@keyframes jy-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes jy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes jy-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes jy-beat {
+  50% {
+    box-shadow: 0 0 0 18px rgb(255 255 255 / 9%);
+  }
+}
+
+/* ------------------------------------------------------------------ guided journeys: the drawn screens */
+.jy-stage {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.jy-stage .is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s,
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.jy-stage .is-out {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.jy-pop {
+  animation: jy-pop 0.28s ease-out;
+}
+/* the model */
+.jy-diagram {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+.jy-diagram > div {
+  position: absolute;
+  inset: 0;
+}
+.jy-diagram .djs-overlay-container {
+  display: none;
+}
+.jy-diagram .djs-element,
+.jy-diagram .hub-frame {
+  transition: opacity 0.4s;
+}
+.jy-diagram .is-hidden {
+  opacity: 0;
+}
+
+/* submit and approve */
+.jy-life {
+  display: flex;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.jy-life span {
+  display: flex;
+  flex: 1;
+  gap: 9px;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 700;
+  transition: background 0.4s;
+}
+.jy-life i {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-style: normal;
+}
+.jy-life .is-done {
+  color: var(--ok);
+}
+.jy-life .is-now {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.jy-life .is-now:last-child {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.jy-after {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.jy-after > div {
+  display: flex;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.jy-after svg {
+  flex: none;
+  color: var(--accent);
+}
+.jy-after strong {
+  display: block;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .jy-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jy-player {
+    padding: 12px;
+  }
+  .jy-rail li > span {
+    display: none;
+  }
+  .jy-rail,
+  .jy-rail li > div {
+    gap: 3px;
+  }
+  .jy-rail button b {
+    font-size: 10px;
+  }
+  .jy-caption__n {
+    min-width: 44px;
+    font-size: 26px;
+  }
+  .jy-caption h3 {
+    font-size: 17px;
+  }
+  .jy-controls__end {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-player *,
+  .jy-player *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* the chart has less room here than on its own page: its tools stay on one line */
+.jy-live .org-bar {
+  gap: 8px;
+}
+.jy-live .org-find {
+  flex: 1 1 150px;
+  min-width: 150px;
+  max-width: 340px;
+}
+.jy-live .org-bar__space {
+  flex: 0 1 auto;
+}

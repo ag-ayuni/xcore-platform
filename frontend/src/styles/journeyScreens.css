@@ -1,0 +1,491 @@
+/*
+ * The screens inside the journeys: the application itself in a picture of 1200 × 680. What stands here gives its parts a fixed place,
+ * also on a small window, where the application would arrange them in another way. The look comes from the application.
+ */
+.jy-still,
+.jy-win {
+  height: 100%;
+}
+.jy-win {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  /* what is fixed to the window in the application is fixed to the picture here */
+  transform: translateZ(0);
+}
+.jy-win .shell {
+  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+  height: 100%;
+}
+.jy-win .topbar {
+  height: 60px;
+}
+.jy-win .topbar .field {
+  display: flex;
+}
+.jy-win .module-title {
+  display: grid;
+}
+.jy-win .topbar__user strong {
+  white-space: nowrap;
+}
+.jy-win .topbar {
+  gap: 10px;
+}
+.jy-win .brand__logo,
+.jy-win .brand__divider,
+.jy-win .topbar__user > div {
+  display: block;
+}
+.jy-win .topbar__user > .avatar {
+  display: grid;
+}
+.jy-win .module-title__name {
+  font-size: 20px;
+  white-space: nowrap;
+}
+.jy-win .sidebar {
+  overflow: hidden;
+  padding: 10px 8px;
+}
+.jy-win .sidebar .nav__item {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+.jy-win .side-brand__text strong {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.jy-win .side-brand__text small {
+  display: none;
+}
+.jy-win .sidebar__group > span:first-child {
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.jy-win .sidebar .sidebar__group {
+  margin-block: 5px 1px;
+  padding-block: 1px;
+}
+.jy-win .side-brand {
+  margin-bottom: 6px;
+}
+.jy-win .sidebar__version {
+  display: none;
+}
+.jy-win .main {
+  overflow: hidden;
+  padding: 20px 24px;
+}
+.jy-win .main > div,
+.jy-win .modal__body > div {
+  will-change: transform;
+}
+.jy-win .page-header {
+  flex-flow: row nowrap;
+  margin-bottom: 12px;
+}
+.jy-win .page-header p {
+  font-size: 13.5px;
+}
+.jy-win .page-header__actions {
+  flex: none;
+}
+
+/* dialogs, questions and notifications */
+.jy-win .modal-backdrop,
+.jy-win .confirm-backdrop {
+  position: absolute;
+  z-index: 20;
+  padding: 16px;
+  backdrop-filter: none;
+}
+.jy-win .modal {
+  width: 640px;
+  max-height: 648px;
+}
+.jy-win .modal--wide {
+  width: 960px;
+}
+.jy-win .modal.is-tall {
+  width: 1120px;
+  height: 648px;
+}
+.jy-win .modal__head,
+.jy-win .modal__foot {
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
+  border-radius: 16px;
+}
+.jy-win .modal__body {
+  overflow: hidden;
+}
+.jy-win .modal.is-tall .modal__body {
+  flex: 1;
+}
+.jy-win .modal-title-icon svg {
+  flex: none;
+}
+.jy-win .confirm-backdrop {
+  z-index: 30;
+}
+.jy-win .confirm {
+  width: 500px;
+}
+.jy-win .notices {
+  position: absolute;
+  z-index: 40;
+  top: 72px;
+  right: 16px;
+  width: 380px;
+}
+.jy-left {
+  margin-right: auto;
+}
+
+/* forms */
+.jy-win .form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.jy-win .modal:not(.modal--wide) .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.jy-win textarea {
+  min-height: 0;
+  resize: none;
+}
+.jy-win .jy-busy,
+.jy-win select.jy-busy {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+.jy-win .wizard {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.jy-win .wizard__nav {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.jy-win .wizard__step {
+  padding: 4px 10px;
+}
+.jy-win .wizard__step small {
+  display: block;
+  overflow: hidden;
+  max-width: 145px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jy-win .wizard__body {
+  min-height: 330px;
+}
+.jy-win .gate-banner {
+  margin-bottom: 12px;
+}
+/* the ring of the score stays while the criteria pass below it */
+.jy-scores {
+  height: 440px;
+  overflow: hidden;
+}
+.jy-scores > div {
+  transform: translateY(calc(-1 * var(--up)));
+}
+.jy-scores .score-editor__head {
+  position: relative;
+  z-index: 2;
+  transform: translateY(var(--up));
+}
+.jy-scores .score-editor__head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -4px;
+  bottom: -8px;
+  left: -4px;
+  height: 220px;
+  background: var(--surface);
+}
+.jy-scores > legend {
+  position: relative;
+  z-index: 3;
+}
+.jy-win .score-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* the repository */
+.jy-library {
+  grid-template-columns: 262px minmax(0, 1fr) !important;
+}
+.jy-win .ptree {
+  position: static;
+  max-height: none;
+}
+.jy-tree {
+  display: grid;
+  gap: 2px;
+}
+.jy-tree .is-l2 {
+  margin-left: 14px;
+}
+.jy-tree .is-l3 {
+  margin-left: 28px;
+}
+.jy-tree .is-new {
+  box-shadow: inset 0 0 0 1.5px var(--l3);
+}
+.jy-win .library__main {
+  animation: none;
+}
+.jy-win .library__main > * + * {
+  margin-top: 12px;
+}
+.jy-win .node-hero__title h1 {
+  font-size: 21px;
+}
+.jy-win .child-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.jy-ladder {
+  display: flex;
+  gap: 8px;
+}
+.jy-ladder span {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--l4);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-ladder .is-l1 {
+  border-left-color: var(--l1);
+}
+.jy-ladder .is-l2 {
+  border-left-color: var(--l2);
+}
+.jy-ladder .is-l3 {
+  border-left-color: var(--l3);
+}
+.jy-ladder .is-now {
+  border-color: var(--l3);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--l3) 28%, transparent);
+}
+.jy-ladder b {
+  margin-right: 4px;
+  color: var(--muted);
+}
+.jy-blocks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.jy-blocks span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-blocks svg {
+  color: var(--ok);
+}
+.jy-profile {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.jy-profile dl {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+}
+.jy-profile dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.jy-profile dd {
+  margin: 0;
+  font-size: 13px;
+}
+.jy-profile > div {
+  display: grid;
+  justify-items: center;
+  font-size: 12.5px;
+}
+
+/* the model */
+.jy-win .model-tab {
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.jy-win .version-rail {
+  position: static;
+}
+.jy-win .bpmn-toolbar {
+  flex-wrap: nowrap;
+}
+.jy-canvas {
+  height: 392px;
+}
+.jy-preview {
+  height: 330px;
+  margin-bottom: 10px;
+}
+.jy-preview > .jy-diagram {
+  border-radius: 15px;
+}
+.jy-win .wiz-act__row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 200px 150px auto auto;
+}
+.jy-task {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 210px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* quality, submitting, deciding */
+.jy-win .tab {
+  padding-inline: 9px;
+  font-size: 13px;
+}
+.jy-win .matrix td:first-child {
+  white-space: normal;
+}
+.jy-win .quality__top {
+  grid-template-columns: 1fr 1.2fr;
+}
+.jy-win .class-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.jy-win .stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.jy-win .gov-layout {
+  grid-template-columns: 292px minmax(0, 1fr);
+}
+.jy-win .step-flow {
+  flex-flow: row wrap;
+}
+.jy-ring {
+  position: relative;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* the people */
+.jy-win .role-cards--4 .small {
+  font-size: 12px;
+}
+.jy-win .role-cards--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.jy-win .role-card {
+  padding: 11px 12px;
+  transition:
+    box-shadow 0.3s,
+    transform 0.3s;
+}
+.jy-win .role-card.is-on {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--c) 45%, transparent),
+    var(--shadow);
+}
+.jy-win .scope-legend {
+  margin-bottom: 8px;
+}
+.jy-win .profile-presets {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.jy-win .grant-row {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.7fr) auto;
+}
+.jy-fresh > td {
+  animation: jy-fresh 2.6s ease-out;
+}
+@keyframes jy-fresh {
+  0%,
+  55% {
+    background: var(--ok-bg);
+  }
+}
+.jy-scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.jy-scope > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.jy-scope small {
+  grid-column: 2;
+  color: var(--muted);
+}
+.jy-reads {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.jy-reads > span {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13.5px;
+}
+.jy-win .login {
+  height: 100%;
+  min-height: 0;
+}
+.jy-login {
+  display: grid;
+  gap: 14px;
+}
+.jy-login .btn {
+  justify-content: center;
+}
+.jy-never {
+  color: var(--bad);
+  font-weight: 700;
+}
+.jy-team {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.jy-team > .role-card {
+  align-items: center;
+  justify-content: space-between;
+}
+.jy-team small {
+  display: block;
+  color: var(--muted);
+}
+
+.jy-win .jy-after {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
